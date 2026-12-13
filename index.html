@@ -194,7 +194,7 @@
       <header class="chat-header">
         <div class="avatar">💚</div>
         <div class="partner-info">
-          <h2 id="partnerName">My Love</h2>
+          <h2 id="partnerName">Katlo❤️‍🩹</h2>
           <p>Our little private space</p>
         </div>
         <button class="header-action" type="button" title="More options">⋮</button>
@@ -233,6 +233,24 @@
 
         <input type="file" id="fileInput" accept="image/*,video/*" hidden>
         <div id="filePreview"></div>
+        
+<div id="voiceRecorderPanel" class="voice-recorder hidden">
+    <div class="recording-status">
+        <span id="recordingDot"></span>
+        <span id="recordingStatus">Ready to record</span>
+        <span id="recordingTimer">00:00</span>
+    </div>
+
+    <audio id="voicePreview" controls class="hidden"></audio>
+
+    <div class="voice-actions">
+        <button type="button" id="startRecording">🎙 Start</button>
+        <button type="button" id="stopRecording" disabled>⏹ Stop</button>
+        <button type="button" id="discardRecording">✕ Discard</button>
+        <button type="button" id="sendVoiceNote" disabled>Send 💚</button>
+    </div>
+</div>
+
 
         <form class="input-container" id="messageForm">
           <input
