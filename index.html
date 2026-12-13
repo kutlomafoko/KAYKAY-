@@ -166,14 +166,104 @@
       </div>
     </section>
 
-    <div id="featureMessage" class="feature-message hidden">
-      <button id="closeFeature" class="close-feature">×</button>
-      <p class="eyebrow">KAYKAY UNIVERSE</p>
-      <h2 id="featureTitle">Coming soon</h2>
-      <p id="featureDescription">
+    
+<!-- IN-APP FEATURE WORKSPACE -->
+<section id="featureWorkspace" class="feature-workspace hidden">
+
+  <div class="workspace-heading">
+    <div>
+      <p class="eyebrow">YOUR PRIVATE UNIVERSE</p>
+      <h2 id="workspaceTitle">Our Chat</h2>
+    </div>
+    <button id="homeButton" class="workspace-home">⌂ Our World</button>
+  </div>
+
+  <!-- Navigation between features without leaving the app -->
+  <nav class="workspace-nav">
+    <button class="workspace-tab active" data-feature="Chat">♡ Chat</button>
+    <button class="workspace-tab" data-feature="Calls">⌁ Calls</button>
+    <button class="workspace-tab" data-feature="KAYKAY AI">✧ AI</button>
+    <button class="workspace-tab" data-feature="Games">♧ Games</button>
+    <button class="workspace-tab" data-feature="Our World">∞ Our World</button>
+    <button class="workspace-tab" data-feature="Memories">▧ Memories</button>
+    <button class="workspace-tab" data-feature="Notifications">♧ Notifications</button>
+    <button class="workspace-tab" data-feature="Settings">⚙ Settings</button>
+  </nav>
+
+  <!-- CHAT SCREEN -->
+  <div id="chatFeature" class="feature-screen">
+
+    <div class="chat-container">
+
+      <header class="chat-header">
+        <div class="avatar">💚</div>
+        <div class="partner-info">
+          <h2 id="partnerName">My Love</h2>
+          <p>Our little private space</p>
+        </div>
+        <button class="header-action" type="button" title="More options">⋮</button>
+      </header>
+
+      <main class="chat-area" id="chatArea">
+        <div class="date-label">OUR LITTLE UNIVERSE</div>
+
+        <div class="message-row received">
+          <div class="message">Hey love ❤️ Welcome to our little space.</div>
+          <span class="message-time">A little hello</span>
+        </div>
+
+        <div class="message-row sent">
+          <div class="message">This is just for us. Always. 💚</div>
+          <span class="message-time">A little hello</span>
+        </div>
+      </main>
+
+      <div class="typing" id="typingIndicator">Typing...</div>
+
+      <footer class="composer-area">
+
+        <div class="emoji-panel" id="emojiPanel">
+          <span>❤️</span><span>💚</span><span>😘</span>
+          <span>🥹</span><span>😍</span><span>💕</span>
+          <span>😂</span><span>🥰</span><span>💋</span><span>🫂</span>
+        </div>
+
+        <div class="composer-tools">
+          <button class="tool-button" id="emojiButton" type="button">☺</button>
+          <button class="tool-button" id="attachButton" type="button">＋</button>
+          <button class="tool-button" id="voiceButton" type="button">🎙</button>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*,video/*" hidden>
+        <div id="filePreview"></div>
+
+        <form class="input-container" id="messageForm">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Write something sweet..."
+            autocomplete="off"
+          >
+          <button class="send-button" type="submit">➤</button>
+        </form>
+
+      </footer>
+    </div>
+  </div>
+
+  <!-- OTHER FEATURE SCREENS -->
+  <div id="otherFeature" class="feature-screen hidden">
+    <div class="coming-soon-content">
+      <div class="coming-soon-icon">✧</div>
+      <h2 id="otherFeatureTitle">Coming soon</h2>
+      <p id="otherFeatureDescription">
         We're building this part of your world.
       </p>
     </div>
+  </div>
+
+</section>
+
   </main>
 
 </body>
