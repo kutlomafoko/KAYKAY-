@@ -380,6 +380,7 @@ let voiceStarting = false;
 
 voiceButton.addEventListener("pointerdown", async (event) => {
     event.preventDefault();
+   voiceButton.setPointerCapture(event.pointerId);
 
     if (voiceHoldActive || voiceStarting) return;
 
