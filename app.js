@@ -119,7 +119,7 @@ authForm.addEventListener("submit", async (event) => {
           data: {
             full_name: name
           },
-          emailRedirectTo: window.location.origin
+          emailRedirectTo: "https://kutlomafoko.github.io/KAYKAY-/"
         }
       });
 
