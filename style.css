@@ -1063,3 +1063,119 @@ h1 span {
   }
 }
 
+/* =========================================
+   KAYKAY - VOICE RECORDER
+========================================= */
+
+.voice-recorder {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid rgba(80, 255, 170, 0.22);
+    border-radius: 20px;
+    background: rgba(12, 35, 27, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 8px 28px rgba(0, 255, 140, 0.08);
+}
+
+.voice-recorder.hidden {
+    display: none;
+}
+
+.recording-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    color: #dffff0;
+    font-size: 13px;
+}
+
+#recordingDot {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #777;
+}
+
+#recordingDot.active {
+    background: #ff4d70;
+    box-shadow: 0 0 12px #ff4d70;
+    animation: recordingPulse 1s infinite;
+}
+
+#recordingTimer {
+    margin-left: auto;
+    color: #8dffc1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes recordingPulse {
+    50% {
+        opacity: 0.35;
+        transform: scale(0.8);
+    }
+}
+
+#voicePreview {
+    width: 100%;
+    margin: 8px 0 14px;
+}
+
+.voice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.voice-actions button {
+    flex: 1 1 40%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid rgba(100, 255, 180, 0.2);
+    border-radius: 13px;
+    color: #eafff3;
+    background: rgba(50, 120, 85, 0.2);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.voice-actions button:active {
+    transform: scale(0.96);
+}
+
+.voice-actions button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.voice-actions #sendVoiceNote {
+    color: #052316;
+    background: #7dffb5;
+    font-weight: 700;
+}
+
+.voice-message {
+    width: min(260px, 100%);
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(80, 255, 160, 0.12);
+    border: 1px solid rgba(80, 255, 160, 0.2);
+}
+
+.voice-message audio {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.voice-message small {
+    display: block;
+    margin-top: 6px;
+    color: #b7e9ce;
+    font-size: 11px;
+}
+
