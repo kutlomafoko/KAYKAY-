@@ -4,8 +4,8 @@
 ========================================= */
 
 // Replace these two values with your own Supabase project details.
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://vbwiwyvcxxdktaiwvzsl.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_ViAQ7RxNb6KmUP84fSGchQ_fpuz2_lQ";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
