@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07110c">
+  <title>KAYKAY | Just the two of us</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <!-- LOGIN / REGISTER -->
+  <main id="authPage" class="screen auth-screen">
+    <div class="brand">
+      <span class="brand-symbol">K</span>
+      <span>KAYKAY</span>
+    </div>
+
+    <section class="auth-card">
+      <div class="mini-orbit">✦</div>
+      <p class="eyebrow">A LITTLE WORLD FOR TWO</p>
+      <h1 id="authTitle">Welcome <span>back.</span></h1>
+      <p class="subtext" id="authDescription">
+        Your little corner of the universe is waiting.
+      </p>
+
+      <form id="authForm">
+        <div id="nameField" class="field hidden">
+          <label for="fullName">Your name</label>
+          <input id="fullName" type="text" placeholder="Enter your name">
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="At least 6 characters" minlength="6" required>
+        </div>
+
+        <p id="authMessage" class="message" aria-live="polite"></p>
+
+        <button id="authButton" class="primary-btn" type="submit">
+          LOG IN <span>↗</span>
+        </button>
+      </form>
+
+      <p class="switch-text">
+        <span id="switchPrompt">New to KAYKAY?</span>
+        <button id="switchMode" class="text-btn" type="button">Create account</button>
+      </p>
+
+      <div class="privacy-note">✦ PRIVATE SPACE · JUST THE TWO OF US</div>
+    </section>
+
+    <p class="bottom-note">Made for two hearts, one little universe.</p>
+  </main>
+
+  <!-- SUCCESS SCREEN -->
+  <main id="successPage" class="screen success-screen hidden">
+    <div class="success-content">
+      <div class="success-icon">✓</div>
+      <p class="eyebrow">IDENTITY CONFIRMED</p>
+      <h1>You're <span>home.</span></h1>
+      <p class="subtext">
+        Welcome to your little universe.
+        Everything starts with the two of us.
+      </p>
+      <button id="enterWorld" class="primary-btn">
+        ENTER OUR WORLD <span>↗</span>
+      </button>
+      <button id="logoutSuccess" class="text-btn logout-btn">
+        Log out
+      </button>
+    </div>
+  </main>
+
+  <!-- KAYKAY WORLD -->
+  <main id="worldPage" class="screen world-screen hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-symbol">K</span>
+        <span>KAYKAY</span>
+      </div>
+      <button id="logoutWorld" class="logout-icon" title="Log out">↗</button>
+    </header>
+
+    <section class="world-intro">
+      <p class="eyebrow">YOUR PRIVATE UNIVERSE</p>
+      <h1>Just the <span>two of us.</span></h1>
+      <p id="welcomeText" class="subtext">Welcome home.</p>
+    </section>
+
+    <section class="robot-area">
+      <div class="orbit orbit-a"></div>
+      <div class="orbit orbit-b"></div>
+      <div class="robot-placeholder">
+        <div class="robot-face">
+          <span class="robot-eye"></span>
+          <span class="robot-eye"></span>
+          <span class="robot-mouth"></span>
+        </div>
+        <span class="robot-glow"></span>
+      </div>
+      <p class="robot-caption">KAYKAY AI <span>•</span> YOUR LITTLE COMPANION</p>
+    </section>
+
+    <section class="navigation-area">
+      <p class="eyebrow">EXPLORE YOUR WORLD</p>
+      <div class="nav-orbit">
+        <button class="nav-card card-chat" data-feature="Chat">
+          <span class="nav-icon">♡</span>
+          <span>Our Chat</span>
+          <small>Talk to each other</small>
+        </button>
+
+        <button class="nav-card card-calls" data-feature="Calls">
+          <span class="nav-icon">⌁</span>
+          <span>Calls</span>
+          <small>Hear and see each other</small>
+        </button>
+
+        <button class="nav-card card-ai" data-feature="KAYKAY AI">
+          <span class="nav-icon">✧</span>
+          <span>KAYKAY AI</span>
+          <small>Your little companion</small>
+        </button>
+
+        <button class="nav-card card-games" data-feature="Games">
+          <span class="nav-icon">♧</span>
+          <span>Games</span>
+          <small>Play together</small>
+        </button>
+
+        <button class="nav-card card-world" data-feature="Our World">
+          <span class="nav-icon">∞</span>
+          <span>Our World</span>
+          <small>Your relationship space</small>
+        </button>
+
+        <button class="nav-card card-memories" data-feature="Memories">
+          <span class="nav-icon">▧</span>
+          <span>Memories</span>
+          <small>Your special moments</small>
+        </button>
+
+        <button class="nav-card card-notifications" data-feature="Notifications">
+          <span class="nav-icon">♧</span>
+          <span>Notifications</span>
+          <small>Stay connected</small>
+        </button>
+
+        <button class="nav-card card-settings" data-feature="Settings">
+          <span class="nav-icon">⚙</span>
+          <span>Settings</span>
+          <small>Make it yours</small>
+        </button>
+      </div>
+    </section>
+
+    <div id="featureMessage" class="feature-message hidden">
+      <button id="closeFeature" class="close-feature">×</button>
+      <p class="eyebrow">KAYKAY UNIVERSE</p>
+      <h2 id="featureTitle">Coming soon</h2>
+      <p id="featureDescription">
+        We're building this part of your world.
+      </p>
+    </div>
+  </main>
+
+</body>
+</html>
