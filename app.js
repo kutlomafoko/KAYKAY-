@@ -366,9 +366,243 @@ fileInput.addEventListener("change", () => {
   }
 });
 
+
+/* =========================================
+   KAYKAY - WORKING VOICE RECORDER
+========================================= */
+
+const voiceRecorderPanel = document.getElementById("voiceRecorderPanel");
+const startRecording = document.getElementById("startRecording");
+const stopRecording = document.getElementById("stopRecording");
+const discardRecording = document.getElementById("discardRecording");
+const sendVoiceNote = document.getElementById("sendVoiceNote");
+
+const recordingStatus = document.getElementById("recordingStatus");
+const recordingTimer = document.getElementById("recordingTimer");
+const recordingDot = document.getElementById("recordingDot");
+const voicePreview = document.getElementById("voicePreview");
+
+let mediaRecorder = null;
+let audioChunks = [];
+let audioBlob = null;
+let audioUrl = null;
+let microphoneStream = null;
+let recordingInterval = null;
+let recordingSeconds = 0;
+
+/* Open and close the recorder panel */
+
 voiceButton.addEventListener("click", () => {
-  alert("Voice notes will be connected in a later step.");
+    voiceRecorderPanel.classList.toggle("hidden");
 });
+
+/* Update the recording timer */
+
+function updateRecordingTimer() {
+    const minutes = String(
+        Math.floor(recordingSeconds / 60)
+    ).padStart(2, "0");
+
+    const seconds = String(
+        recordingSeconds % 60
+    ).padStart(2, "0");
+
+    recordingTimer.textContent = `${minutes}:${seconds}`;
+}
+
+/* Start recording */
+
+startRecording.addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        recordingStatus.textContent =
+            "Voice recording is not supported in this browser.";
+        return;
+    }
+
+    try {
+        audioChunks = [];
+        audioBlob = null;
+
+        if (audioUrl) {
+            URL.revokeObjectURL(audioUrl);
+            audioUrl = null;
+        }
+
+        voicePreview.pause();
+        voicePreview.removeAttribute("src");
+        voicePreview.classList.add("hidden");
+
+        microphoneStream =
+            await navigator.mediaDevices.getUserMedia({ audio: true });
+
+        const mimeType = [
+            "audio/webm;codecs=opus",
+            "audio/webm",
+            "audio/mp4"
+        ].find(type => MediaRecorder.isTypeSupported(type));
+
+        mediaRecorder = mimeType
+            ? new MediaRecorder(microphoneStream, { mimeType })
+            : new MediaRecorder(microphoneStream);
+
+        mediaRecorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+                audioChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = () => {
+            audioBlob = new Blob(audioChunks, {
+                type: mediaRecorder.mimeType || "audio/webm"
+            });
+
+            audioUrl = URL.createObjectURL(audioBlob);
+
+            voicePreview.src = audioUrl;
+            voicePreview.classList.remove("hidden");
+
+            recordingStatus.textContent = "Your voice note is ready 💚";
+            recordingDot.classList.remove("active");
+
+            sendVoiceNote.disabled = false;
+            startRecording.disabled = false;
+            stopRecording.disabled = true;
+
+            if (microphoneStream) {
+                microphoneStream.getTracks().forEach(track => track.stop());
+                microphoneStream = null;
+            }
+        };
+
+        mediaRecorder.start();
+
+        recordingSeconds = 0;
+        updateRecordingTimer();
+
+        recordingStatus.textContent = "Recording...";
+        recordingDot.classList.add("active");
+
+        startRecording.disabled = true;
+        stopRecording.disabled = false;
+        sendVoiceNote.disabled = true;
+
+        recordingInterval = setInterval(() => {
+            recordingSeconds++;
+            updateRecordingTimer();
+        }, 1000);
+
+    } catch (error) {
+        recordingStatus.textContent =
+            error.name === "NotAllowedError"
+                ? "Microphone permission was denied."
+                : "Could not start recording. Please try again.";
+
+        console.error("Voice recording error:", error);
+    }
+});
+
+/* Stop recording */
+
+stopRecording.addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
+
+    clearInterval(recordingInterval);
+});
+
+/* Discard recording */
+
+discardRecording.addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
+
+    clearInterval(recordingInterval);
+
+    if (microphoneStream) {
+        microphoneStream.getTracks().forEach(track => track.stop());
+        microphoneStream = null;
+    }
+
+    if (audioUrl) {
+        URL.revokeObjectURL(audioUrl);
+        audioUrl = null;
+    }
+
+    audioBlob = null;
+    audioChunks = [];
+
+    voicePreview.pause();
+    voicePreview.removeAttribute("src");
+    voicePreview.classList.add("hidden");
+
+    recordingSeconds = 0;
+    updateRecordingTimer();
+
+    recordingStatus.textContent = "Ready to record";
+    recordingDot.classList.remove("active");
+
+    startRecording.disabled = false;
+    stopRecording.disabled = true;
+    sendVoiceNote.disabled = true;
+
+    voiceRecorderPanel.classList.add("hidden");
+});
+
+/* Add the recorded voice note to the chat */
+
+sendVoiceNote.addEventListener("click", () => {
+    if (!audioBlob || !audioUrl) return;
+
+    const row = document.createElement("div");
+    row.className = "message-row sent";
+
+    const bubble = document.createElement("div");
+    bubble.className = "voice-message";
+
+    const audio = document.createElement("audio");
+    audio.controls = true;
+    audio.src = audioUrl;
+
+    const caption = document.createElement("small");
+    caption.textContent = `🎙 Voice note · ${recordingTimer.textContent}`;
+
+    bubble.appendChild(audio);
+    bubble.appendChild(caption);
+
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = getTime();
+
+    row.appendChild(bubble);
+    row.appendChild(time);
+    chatArea.appendChild(row);
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    // Keep the audio URL alive for playback in the chat.
+    audioUrl = null;
+    audioBlob = null;
+    audioChunks = [];
+
+    voicePreview.pause();
+    voicePreview.removeAttribute("src");
+    voicePreview.classList.add("hidden");
+
+    recordingSeconds = 0;
+    updateRecordingTimer();
+
+    recordingStatus.textContent = "Ready to record";
+    recordingDot.classList.remove("active");
+
+    startRecording.disabled = false;
+    stopRecording.disabled = true;
+    sendVoiceNote.disabled = true;
+
+    voiceRecorderPanel.classList.add("hidden");
+});
+
 
 /* =========================================
    CHECK EXISTING LOGIN SESSION
