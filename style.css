@@ -1292,3 +1292,11 @@ h1 span {
     font-size: 11px;
 }
 
+.voice-message audio {
+    display: none;
+}
+
+.voice-details {
+    flex: 1;
+    min-width: 0;
+}
