@@ -368,72 +368,46 @@ fileInput.addEventListener("change", () => {
 
 
 /* =========================================
-   KAYKAY - WORKING VOICE RECORDER
+   KAYKAY - PRESS AND HOLD VOICE NOTES
 ========================================= */
 
-const voiceRecorderPanel = document.getElementById("voiceRecorderPanel");
-const startRecording = document.getElementById("startRecording");
-const stopRecording = document.getElementById("stopRecording");
-const discardRecording = document.getElementById("discardRecording");
-const sendVoiceNote = document.getElementById("sendVoiceNote");
+let voiceHoldActive = false;
+let voiceStream = null;
+let voiceRecorder = null;
+let voiceChunks = [];
+let voiceStartedAt = 0;
+let voiceStarting = false;
 
-const recordingStatus = document.getElementById("recordingStatus");
-const recordingTimer = document.getElementById("recordingTimer");
-const recordingDot = document.getElementById("recordingDot");
-const voicePreview = document.getElementById("voicePreview");
+voiceButton.addEventListener("pointerdown", async (event) => {
+    event.preventDefault();
 
-let mediaRecorder = null;
-let audioChunks = [];
-let audioBlob = null;
-let audioUrl = null;
-let microphoneStream = null;
-let recordingInterval = null;
-let recordingSeconds = 0;
+    if (voiceHoldActive || voiceStarting) return;
 
-/* Open and close the recorder panel */
+    voiceHoldActive = true;
+    voiceStarting = true;
 
-voiceButton.addEventListener("click", () => {
-    voiceRecorderPanel.classList.toggle("hidden");
-});
-
-/* Update the recording timer */
-
-function updateRecordingTimer() {
-    const minutes = String(
-        Math.floor(recordingSeconds / 60)
-    ).padStart(2, "0");
-
-    const seconds = String(
-        recordingSeconds % 60
-    ).padStart(2, "0");
-
-    recordingTimer.textContent = `${minutes}:${seconds}`;
-}
-
-/* Start recording */
-
-startRecording.addEventListener("click", async () => {
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-        recordingStatus.textContent =
-            "Voice recording is not supported in this browser.";
-        return;
-    }
+    voiceButton.classList.add("recording");
+    voiceButton.textContent = "🔴";
 
     try {
-        audioChunks = [];
-        audioBlob = null;
-
-        if (audioUrl) {
-            URL.revokeObjectURL(audioUrl);
-            audioUrl = null;
+        if (!navigator.mediaDevices?.getUserMedia ||
+            !window.MediaRecorder) {
+            throw new Error("Voice recording is not supported.");
         }
 
-        voicePreview.pause();
-        voicePreview.removeAttribute("src");
-        voicePreview.classList.add("hidden");
+        voiceStream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
 
-        microphoneStream =
-            await navigator.mediaDevices.getUserMedia({ audio: true });
+        // If the finger was released while permission was requested,
+        // don't start recording.
+        if (!voiceHoldActive) {
+            voiceStream.getTracks().forEach(track => track.stop());
+            voiceStream = null;
+            return;
+        }
+
+        voiceChunks = [];
 
         const mimeType = [
             "audio/webm;codecs=opus",
@@ -441,119 +415,104 @@ startRecording.addEventListener("click", async () => {
             "audio/mp4"
         ].find(type => MediaRecorder.isTypeSupported(type));
 
-        mediaRecorder = mimeType
-            ? new MediaRecorder(microphoneStream, { mimeType })
-            : new MediaRecorder(microphoneStream);
+        voiceRecorder = mimeType
+            ? new MediaRecorder(voiceStream, { mimeType })
+            : new MediaRecorder(voiceStream);
 
-        mediaRecorder.ondataavailable = event => {
+        voiceRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
-                audioChunks.push(event.data);
+                voiceChunks.push(event.data);
             }
         };
 
-        mediaRecorder.onstop = () => {
-            audioBlob = new Blob(audioChunks, {
-                type: mediaRecorder.mimeType || "audio/webm"
+        voiceRecorder.onstop = () => {
+            const blob = new Blob(voiceChunks, {
+                type: voiceRecorder.mimeType || "audio/webm"
             });
 
-            audioUrl = URL.createObjectURL(audioBlob);
-
-            voicePreview.src = audioUrl;
-            voicePreview.classList.remove("hidden");
-
-            recordingStatus.textContent = "Your voice note is ready 💚";
-            recordingDot.classList.remove("active");
-
-            sendVoiceNote.disabled = false;
-            startRecording.disabled = false;
-            stopRecording.disabled = true;
-
-            if (microphoneStream) {
-                microphoneStream.getTracks().forEach(track => track.stop());
-                microphoneStream = null;
+            if (blob.size > 0) {
+                addVoiceMessage(blob);
             }
+
+            if (voiceStream) {
+                voiceStream.getTracks().forEach(track => track.stop());
+                voiceStream = null;
+            }
+
+            voiceChunks = [];
+            voiceRecorder = null;
         };
 
-        mediaRecorder.start();
+        voiceStartedAt = Date.now();
+        voiceRecorder.start();
+        voiceStarting = false;
 
-        recordingSeconds = 0;
-        updateRecordingTimer();
-
-        recordingStatus.textContent = "Recording...";
-        recordingDot.classList.add("active");
-
-        startRecording.disabled = true;
-        stopRecording.disabled = false;
-        sendVoiceNote.disabled = true;
-
-        recordingInterval = setInterval(() => {
-            recordingSeconds++;
-            updateRecordingTimer();
-        }, 1000);
+        // The user may have released while the recorder was starting.
+        if (!voiceHoldActive && voiceRecorder.state === "recording") {
+            voiceRecorder.stop();
+        }
 
     } catch (error) {
-        recordingStatus.textContent =
+        console.error("Microphone error:", error);
+
+        alert(
             error.name === "NotAllowedError"
-                ? "Microphone permission was denied."
-                : "Could not start recording. Please try again.";
+                ? "Please allow microphone access to send voice notes."
+                : error.message || "Could not start voice recording."
+        );
 
-        console.error("Voice recording error:", error);
+        if (voiceStream) {
+            voiceStream.getTracks().forEach(track => track.stop());
+            voiceStream = null;
+        }
+
+        resetVoiceButton();
+    } finally {
+        voiceStarting = false;
     }
 });
 
-/* Stop recording */
+/* Release finger to send */
 
-stopRecording.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
+function releaseVoiceButton() {
+    if (!voiceHoldActive) return;
+
+    voiceHoldActive = false;
+    resetVoiceButton();
+
+    if (voiceRecorder && voiceRecorder.state === "recording") {
+        voiceRecorder.stop();
     }
+}
 
-    clearInterval(recordingInterval);
-});
+voiceButton.addEventListener("pointerup", releaseVoiceButton);
+voiceButton.addEventListener("pointercancel", releaseVoiceButton);
+voiceButton.addEventListener("contextmenu", event => event.preventDefault());
 
-/* Discard recording */
+/* Reset microphone appearance */
 
-discardRecording.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-    }
+function resetVoiceButton() {
+    voiceButton.classList.remove("recording");
+    voiceButton.textContent = "🎙️";
+}
 
-    clearInterval(recordingInterval);
+/* Create the voice message inside chat */
 
-    if (microphoneStream) {
-        microphoneStream.getTracks().forEach(track => track.stop());
-        microphoneStream = null;
-    }
+function addVoiceMessage(blob) {
+    const audioUrl = URL.createObjectURL(blob);
 
-    if (audioUrl) {
-        URL.revokeObjectURL(audioUrl);
-        audioUrl = null;
-    }
+    const durationSeconds = Math.max(
+        1,
+        Math.round((Date.now() - voiceStartedAt) / 1000)
+    );
 
-    audioBlob = null;
-    audioChunks = [];
+    const minutes = String(
+        Math.floor(durationSeconds / 60)
+    ).padStart(2, "0");
 
-    voicePreview.pause();
-    voicePreview.removeAttribute("src");
-    voicePreview.classList.add("hidden");
-
-    recordingSeconds = 0;
-    updateRecordingTimer();
-
-    recordingStatus.textContent = "Ready to record";
-    recordingDot.classList.remove("active");
-
-    startRecording.disabled = false;
-    stopRecording.disabled = true;
-    sendVoiceNote.disabled = true;
-
-    voiceRecorderPanel.classList.add("hidden");
-});
-
-/* Add the recorded voice note to the chat */
-
-sendVoiceNote.addEventListener("click", () => {
-    if (!audioBlob || !audioUrl) return;
+    const seconds = String(
+        durationSeconds % 60
+    ).padStart(2, "0");
 
     const row = document.createElement("div");
     row.className = "message-row sent";
@@ -561,15 +520,69 @@ sendVoiceNote.addEventListener("click", () => {
     const bubble = document.createElement("div");
     bubble.className = "voice-message";
 
+    const playButton = document.createElement("button");
+    playButton.className = "voice-play-button";
+    playButton.type = "button";
+    playButton.textContent = "💚";
+    playButton.setAttribute("aria-label", "Play voice note");
+
+    const wave = document.createElement("div");
+    wave.className = "voice-wave";
+
+    for (let i = 0; i < 16; i++) {
+        wave.appendChild(document.createElement("span"));
+    }
+
+    const details = document.createElement("div");
+    details.className = "voice-details";
+
+    const duration = document.createElement("small");
+    duration.className = "voice-duration";
+    duration.textContent = `${minutes}:${seconds}`;
+
     const audio = document.createElement("audio");
-    audio.controls = true;
     audio.src = audioUrl;
+    audio.preload = "metadata";
 
-    const caption = document.createElement("small");
-    caption.textContent = `🎙 Voice note · ${recordingTimer.textContent}`;
+    audio.addEventListener("ended", () => {
+        bubble.classList.remove("playing");
+        playButton.textContent = "💚";
+    });
 
+    playButton.addEventListener("click", async () => {
+        if (audio.paused) {
+            // Pause other voice notes before playing this one.
+            document.querySelectorAll(".voice-message audio").forEach(other => {
+                if (other !== audio) {
+                    other.pause();
+                    other.closest(".voice-message")?.classList.remove("playing");
+                    const otherButton = other.closest(".voice-message")
+                        ?.querySelector(".voice-play-button");
+
+                    if (otherButton) otherButton.textContent = "💚";
+                }
+            });
+
+            try {
+                await audio.play();
+                bubble.classList.add("playing");
+                playButton.textContent = "⏸️";
+            } catch (error) {
+                console.error("Could not play voice note:", error);
+            }
+        } else {
+            audio.pause();
+            bubble.classList.remove("playing");
+            playButton.textContent = "💚";
+        }
+    });
+
+    details.appendChild(wave);
+    details.appendChild(duration);
+
+    bubble.appendChild(playButton);
+    bubble.appendChild(details);
     bubble.appendChild(audio);
-    bubble.appendChild(caption);
 
     const time = document.createElement("span");
     time.className = "message-time";
@@ -577,32 +590,14 @@ sendVoiceNote.addEventListener("click", () => {
 
     row.appendChild(bubble);
     row.appendChild(time);
+
     chatArea.appendChild(row);
-
     chatArea.scrollTop = chatArea.scrollHeight;
+}
 
-    // Keep the audio URL alive for playback in the chat.
-    audioUrl = null;
-    audioBlob = null;
-    audioChunks = [];
 
-    voicePreview.pause();
-    voicePreview.removeAttribute("src");
-    voicePreview.classList.add("hidden");
 
-    recordingSeconds = 0;
-    updateRecordingTimer();
-
-    recordingStatus.textContent = "Ready to record";
-    recordingDot.classList.remove("active");
-
-    startRecording.disabled = false;
-    stopRecording.disabled = true;
-    sendVoiceNote.disabled = true;
-
-    voiceRecorderPanel.classList.add("hidden");
-});
-
+        
 
 /* =========================================
    CHECK EXISTING LOGIN SESSION
