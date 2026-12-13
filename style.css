@@ -1179,3 +1179,116 @@ h1 span {
     font-size: 11px;
 }
 
+/* =========================================
+   KAYKAY - PUSH TO TALK DESIGN
+========================================= */
+
+.voice-hold-button {
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.voice-hold-button.recording {
+    background: #087d4b !important;
+    color: #ffffff !important;
+    transform: scale(1.13);
+    box-shadow:
+        0 0 0 6px rgba(40, 255, 145, 0.13),
+        0 0 18px rgba(40, 255, 145, 0.8),
+        0 0 35px rgba(40, 255, 145, 0.45);
+    animation: voiceGlow 1s infinite alternate;
+}
+
+@keyframes voiceGlow {
+    from {
+        box-shadow: 0 0 8px rgba(40,255,145,0.5);
+    }
+    to {
+        box-shadow:
+            0 0 18px rgba(40,255,145,0.9),
+            0 0 35px rgba(40,255,145,0.5);
+    }
+}
+
+/* Voice message glass bubble */
+
+.voice-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(270px, 100%);
+    padding: 13px;
+    border: 1px solid rgba(100,255,180,0.25);
+    border-radius: 20px;
+    background: linear-gradient(
+        135deg,
+        rgba(24,100,65,0.55),
+        rgba(10,35,27,0.85)
+    );
+    backdrop-filter: blur(16px);
+    box-shadow: 0 5px 20px rgba(0,255,130,0.08);
+}
+
+.voice-play-button {
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(110,255,170,0.17);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(80,255,160,0.12);
+}
+
+.voice-play-button:active {
+    transform: scale(0.9);
+}
+
+.voice-wave {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 30px;
+    flex: 1;
+}
+
+.voice-wave span {
+    width: 3px;
+    border-radius: 5px;
+    background: #8dffc1;
+    opacity: 0.8;
+}
+
+.voice-wave span:nth-child(4n + 1) { height: 10px; }
+.voice-wave span:nth-child(4n + 2) { height: 21px; }
+.voice-wave span:nth-child(4n + 3) { height: 15px; }
+.voice-wave span:nth-child(4n) { height: 26px; }
+
+.voice-message.playing .voice-wave span {
+    animation: waveDance 0.65s ease-in-out infinite alternate;
+}
+
+.voice-message.playing .voice-wave span:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+@keyframes waveDance {
+    to {
+        transform: scaleY(0.4);
+        opacity: 0.5;
+    }
+}
+
+.voice-duration {
+    display: block;
+    margin-top: 4px;
+    color: #c0f5d6;
+    font-size: 11px;
+}
+
