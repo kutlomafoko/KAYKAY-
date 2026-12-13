@@ -234,22 +234,14 @@
         <input type="file" id="fileInput" accept="image/*,video/*" hidden>
         <div id="filePreview"></div>
         
-<div id="voiceRecorderPanel" class="voice-recorder hidden">
-    <div class="recording-status">
-        <span id="recordingDot"></span>
-        <span id="recordingStatus">Ready to record</span>
-        <span id="recordingTimer">00:00</span>
-    </div>
 
-    <audio id="voicePreview" controls class="hidden"></audio>
+<button class="tool-button voice-hold-button"
+        id="voiceButton"
+        type="button"
+        aria-label="Hold to record a voice note">
+    🎙️
+</button>
 
-    <div class="voice-actions">
-        <button type="button" id="startRecording">🎙 Start</button>
-        <button type="button" id="stopRecording" disabled>⏹ Stop</button>
-        <button type="button" id="discardRecording">✕ Discard</button>
-        <button type="button" id="sendVoiceNote" disabled>Send 💚</button>
-    </div>
-</div>
 
 
         <form class="input-container" id="messageForm">
