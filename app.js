@@ -3,7 +3,6 @@
    KAYKAY - SUPABASE CONNECTION
 ========================================= */
 
-// Replace these two values with your own Supabase project details.
 const SUPABASE_URL = "https://vbwiwyvcxxdktaiwvzsl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ViAQ7RxNb6KmUP84fSGchQ_fpuz2_lQ";
 
@@ -48,9 +47,9 @@ let currentUser = null;
 ========================================= */
 
 function showPage(page) {
-  authPage.classList.add("hidden");
-  successPage.classList.add("hidden");
-  worldPage.classList.add("hidden");
+  [authPage, successPage, worldPage].forEach(element => {
+    element.classList.add("hidden");
+  });
 
   page.classList.remove("hidden");
   window.scrollTo(0, 0);
@@ -108,17 +107,13 @@ authForm.addEventListener("submit", async (event) => {
     if (isRegistering) {
       const name = fullName.value.trim();
 
-      if (!name) {
-        throw new Error("Please enter your name.");
-      }
+      if (!name) throw new Error("Please enter your name.");
 
       const { data, error } = await supabaseClient.auth.signUp({
         email,
         password,
         options: {
-          data: {
-            full_name: name
-          },
+          data: { full_name: name },
           emailRedirectTo: "https://kutlomafoko.github.io/KAYKAY-/"
         }
       });
@@ -133,24 +128,22 @@ authForm.addEventListener("submit", async (event) => {
           "Account created! Please check your email and confirm your address before logging in."
         );
       }
-
     } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
 
       if (error) throw error;
 
       currentUser = data.user;
       showPage(successPage);
     }
-
   } catch (error) {
     showMessage(error.message, true);
   } finally {
     authButton.disabled = false;
-
     authButton.innerHTML = isRegistering
       ? 'CREATE ACCOUNT <span>↗</span>'
       : 'LOG IN <span>↗</span>';
@@ -158,7 +151,7 @@ authForm.addEventListener("submit", async (event) => {
 });
 
 /* =========================================
-   ENTER THE KAYKAY WORLD
+   ENTER KAYKAY WORLD
 ========================================= */
 
 enterWorld.addEventListener("click", () => {
@@ -172,7 +165,8 @@ enterWorld.addEventListener("click", () => {
     currentUser.email?.split("@")[0] ||
     "Beautiful human";
 
-  welcomeText.textContent = `Welcome home, ${name}. Your world is ready.`;
+  welcomeText.textContent =
+    `Welcome home, ${name}. Your world is ready.`;
 
   showPage(worldPage);
 });
@@ -197,39 +191,183 @@ logoutSuccess.addEventListener("click", logOut);
 logoutWorld.addEventListener("click", logOut);
 
 /* =========================================
-   FLOATING NAVIGATION CARDS
+   IN-APP NAVIGATION
 ========================================= */
 
+const featureWorkspace = document.getElementById("featureWorkspace");
+const workspaceTitle = document.getElementById("workspaceTitle");
+const homeButton = document.getElementById("homeButton");
+
+const worldIntro = document.querySelector(".world-intro");
+const robotArea = document.querySelector(".robot-area");
+const navigationArea = document.querySelector(".navigation-area");
+
+const chatFeature = document.getElementById("chatFeature");
+const otherFeature = document.getElementById("otherFeature");
+
+const otherFeatureTitle = document.getElementById("otherFeatureTitle");
+const otherFeatureDescription =
+  document.getElementById("otherFeatureDescription");
+
+const workspaceTabs = document.querySelectorAll(".workspace-tab");
+
 const featureDescriptions = {
-  "Chat": "Your private space for messages, photos, voice notes and reactions.",
-  "Calls": "A place for private voice and video calls between the two of you.",
-  "KAYKAY AI": "Meet your AI companion. Talk, ask questions and enjoy little surprises.",
-  "Games": "Play fun games together and challenge each other.",
+  "Calls": "Your private voice and video calling space is coming next.",
+  "KAYKAY AI": "Your little AI companion will live here.",
+  "Games": "Enjoy fun games and challenges together.",
   "Our World": "Your relationship timeline, anniversaries and shared calendar.",
-  "Memories": "Keep your favourite pictures, videos and special moments.",
-  "Notifications": "Your reminders, messages and important little updates.",
-  "Settings": "Manage your profile, privacy and app preferences."
+  "Memories": "Your favourite pictures, videos and special moments.",
+  "Notifications": "Your messages, reminders and important updates.",
+  "Settings": "Manage your profile, privacy and preferences."
 };
 
-const featureMessage = document.getElementById("featureMessage");
-const featureTitle = document.getElementById("featureTitle");
-const featureDescription = document.getElementById("featureDescription");
-const closeFeature = document.getElementById("closeFeature");
+function openFeature(feature) {
+  worldIntro.classList.add("hidden");
+  robotArea.classList.add("hidden");
+  navigationArea.classList.add("hidden");
 
-document.querySelectorAll(".nav-card").forEach((card) => {
+  featureWorkspace.classList.remove("hidden");
+
+  workspaceTitle.textContent =
+    feature === "Chat" ? "Our Chat" : feature;
+
+  workspaceTabs.forEach(tab => {
+    tab.classList.toggle(
+      "active",
+      tab.dataset.feature === feature
+    );
+  });
+
+  if (feature === "Chat") {
+    chatFeature.classList.remove("hidden");
+    otherFeature.classList.add("hidden");
+
+    setTimeout(() => {
+      const chatArea = document.getElementById("chatArea");
+      chatArea.scrollTop = chatArea.scrollHeight;
+    }, 50);
+  } else {
+    chatFeature.classList.add("hidden");
+    otherFeature.classList.remove("hidden");
+
+    otherFeatureTitle.textContent = feature;
+    otherFeatureDescription.textContent =
+      featureDescriptions[feature] || "We're building this part of your world.";
+  }
+}
+
+/* Homepage floating cards */
+
+document.querySelectorAll(".nav-card").forEach(card => {
   card.addEventListener("click", () => {
-    const feature = card.dataset.feature;
-
-    featureTitle.textContent = feature;
-    featureDescription.textContent =
-      featureDescriptions[feature] || "This feature is being built.";
-
-    featureMessage.classList.remove("hidden");
+    openFeature(card.dataset.feature);
   });
 });
 
-closeFeature.addEventListener("click", () => {
-  featureMessage.classList.add("hidden");
+/* Switch between features inside KAYKAY */
+
+workspaceTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    openFeature(tab.dataset.feature);
+  });
+});
+
+/* Return to the world homepage when wanted */
+
+homeButton.addEventListener("click", () => {
+  featureWorkspace.classList.add("hidden");
+
+  worldIntro.classList.remove("hidden");
+  robotArea.classList.remove("hidden");
+  navigationArea.classList.remove("hidden");
+
+  window.scrollTo(0, 0);
+});
+
+/* =========================================
+   CHAT INTERACTIONS
+========================================= */
+
+const chatArea = document.getElementById("chatArea");
+const messageForm = document.getElementById("messageForm");
+const messageInput = document.getElementById("messageInput");
+
+const emojiButton = document.getElementById("emojiButton");
+const emojiPanel = document.getElementById("emojiPanel");
+
+const attachButton = document.getElementById("attachButton");
+const fileInput = document.getElementById("fileInput");
+const filePreview = document.getElementById("filePreview");
+
+const voiceButton = document.getElementById("voiceButton");
+
+function getTime() {
+  return new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+function addMessage(text) {
+  if (!text.trim()) return;
+
+  const row = document.createElement("div");
+  row.className = "message-row sent";
+
+  const bubble = document.createElement("div");
+  bubble.className = "message";
+  bubble.textContent = text;
+
+  const time = document.createElement("span");
+  time.className = "message-time";
+  time.textContent = getTime();
+
+  row.appendChild(bubble);
+  row.appendChild(time);
+  chatArea.appendChild(row);
+
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+messageForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const text = messageInput.value.trim();
+
+  if (!text) return;
+
+  addMessage(text);
+  messageInput.value = "";
+});
+
+emojiButton.addEventListener("click", () => {
+  emojiPanel.style.display =
+    emojiPanel.style.display === "flex" ? "none" : "flex";
+});
+
+emojiPanel.querySelectorAll("span").forEach(emoji => {
+  emoji.addEventListener("click", () => {
+    messageInput.value += emoji.textContent;
+    messageInput.focus();
+  });
+});
+
+attachButton.addEventListener("click", () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
+
+  if (file) {
+    filePreview.textContent =
+      "Selected: " + file.name +
+      " (Preview only — uploading is not connected yet)";
+  }
+});
+
+voiceButton.addEventListener("click", () => {
+  alert("Voice notes will be connected in a later step.");
 });
 
 /* =========================================
