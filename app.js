@@ -707,3 +707,82 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 });
 
 checkSession();
+
+
+/* =========================================
+   KAYKAY - CHICHI AI COMPANION
+========================================= */
+
+const chichiModel = document.getElementById("chichiModel");
+const chichiStage = document.getElementById("chichiStage");
+const chichiArea = document.querySelector(".chichi-area");
+const chichiSpeakButton = document.getElementById("chichiSpeakButton");
+const chichiStatus = document.getElementById("chichiStatus");
+
+let chichiSpeaking = false;
+
+if (chichiModel) {
+  chichiModel.addEventListener("load", () => {
+    chichiStatus.textContent = "Chichi is awake and ready! 💚";
+  });
+
+  chichiModel.addEventListener("error", () => {
+    chichiStatus.textContent =
+      "Chichi couldn't load. Please check her model file.";
+  });
+}
+
+if (chichiSpeakButton) {
+
+  chichiSpeakButton.addEventListener("click", () => {
+
+    if (!("speechSynthesis" in window)) {
+      chichiStatus.textContent =
+        "Your browser doesn't support speech.";
+      return;
+    }
+
+    // Stop any previous speech.
+    window.speechSynthesis.cancel();
+
+    const message =
+      "Hello, beautiful! I'm Chichi, your little KAYKAY companion. " +
+      "I'm so happy to be here with you. " +
+      "This is our little world, filled with love and special moments. " +
+      "Let's make it wonderful together!";
+
+    const voice = new SpeechSynthesisUtterance(message);
+
+    voice.rate = 0.92;
+    voice.pitch = 1.15;
+    voice.volume = 1;
+
+    voice.onstart = () => {
+      chichiSpeaking = true;
+      chichiArea.classList.add("speaking", "happy");
+      chichiStatus.textContent = "Chichi is talking to you... 💚";
+      chichiSpeakButton.textContent = "✨ Chichi is speaking";
+    };
+
+    voice.onend = () => {
+      chichiSpeaking = false;
+      chichiArea.classList.remove("speaking");
+      chichiStatus.textContent = "That was lovely! 💚";
+      chichiSpeakButton.textContent = "💚 Talk to Chichi";
+
+      setTimeout(() => {
+        chichiArea.classList.remove("happy");
+      }, 1500);
+    };
+
+    voice.onerror = () => {
+      chichiSpeaking = false;
+      chichiArea.classList.remove("speaking", "happy");
+      chichiStatus.textContent = "I couldn't speak. Please try again.";
+      chichiSpeakButton.textContent = "💚 Talk to Chichi";
+    };
+
+    window.speechSynthesis.speak(voice);
+  });
+}
+
