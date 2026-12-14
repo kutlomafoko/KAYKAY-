@@ -257,6 +257,85 @@
     </div>
   </div>
 
+<!-- KAYKAY CALLS -->
+<div id="callsFeature" class="feature-screen hidden">
+
+  <div class="calls-intro">
+    <p class="calls-eyebrow">YOUR PRIVATE CONNECTION</p>
+    <h2>Closer, even <span>apart.</span></h2>
+    <p>One little space for the two of us.</p>
+  </div>
+
+  <div class="call-mode-switch">
+    <button class="call-mode active" id="voiceMode" type="button">
+      <span class="mode-icon">♬</span>
+      <span>Voice Link</span>
+    </button>
+
+    <button class="call-mode" id="videoMode" type="button">
+      <span class="mode-icon">◉</span>
+      <span>Visual Link</span>
+    </button>
+  </div>
+
+  <div class="connection-stage">
+
+    <div class="orb-ring orb-ring-one"></div>
+    <div class="orb-ring orb-ring-two"></div>
+    <div class="orb-ring orb-ring-three"></div>
+
+    <div class="connection-orb" id="connectionOrb">
+      <div class="orb-core">
+        <div class="orb-shine"></div>
+        <span>♡</span>
+      </div>
+    </div>
+
+    <div class="orb-caption">
+      <span class="connection-dot"></span>
+      <span id="callStatus">Your connection awaits</span>
+    </div>
+  </div>
+
+  <div class="video-stage hidden" id="videoStage">
+    <video id="localCallVideo" autoplay muted playsinline></video>
+    <video id="remoteCallVideo" autoplay playsinline></video>
+    <div class="video-placeholder" id="videoPlaceholder">
+      <span>♡</span>
+      <p>Your visual connection will appear here.</p>
+    </div>
+  </div>
+
+  <div class="call-partner-label">
+    <span class="partner-orb">♡</span>
+    <div>
+      <strong>Your favourite person</strong>
+      <small id="callPartnerStatus">Ready when you are</small>
+    </div>
+  </div>
+
+  <div class="call-controls">
+    <button type="button" class="call-control" id="muteCall" aria-label="Mute microphone">
+      <span>🎙</span>
+    </button>
+
+    <button type="button" class="call-control" id="cameraCall" aria-label="Toggle camera">
+      <span>📷</span>
+    </button>
+
+    <button type="button" class="call-control" id="speakerCall" aria-label="Toggle speaker">
+      <span>🔊</span>
+    </button>
+
+    <button type="button" class="call-control end-call" id="endCall" aria-label="End call">
+      <span>✕</span>
+    </button>
+  </div>
+
+  <p class="call-footnote">A private little world for just the two of us.</p>
+
+</div>
+
   <!-- OTHER FEATURE SCREENS -->
   <div id="otherFeature" class="feature-screen hidden">
     <div class="coming-soon-content">
