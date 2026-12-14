@@ -309,26 +309,108 @@ function getTime() {
   });
 }
 
-function addMessage(text) {
-  if (!text.trim()) return;
 
+/* =========================================
+   KAYKAY - PERMANENT TEXT MESSAGES
+========================================= */
+
+function displaySavedMessage(savedMessage) {
   const row = document.createElement("div");
-  row.className = "message-row sent";
+
+  row.className =
+    savedMessage.sender_id === currentUser.id
+      ? "message-row sent"
+      : "message-row received";
 
   const bubble = document.createElement("div");
   bubble.className = "message";
-  bubble.textContent = text;
+  bubble.textContent = savedMessage.message;
 
   const time = document.createElement("span");
   time.className = "message-time";
-  time.textContent = getTime();
+  time.textContent = new Date(
+    savedMessage.created_at
+  ).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 
   row.appendChild(bubble);
   row.appendChild(time);
   chatArea.appendChild(row);
+}
+
+/* Load previous messages */
+
+async function loadChatMessages() {
+  if (!currentUser) return;
+
+  chatArea.innerHTML = "<p>Loading your memories... 💚</p>";
+
+  const { data, error } = await supabaseClient
+    .from("chat_messages")
+    .select("*")
+    .eq("couple_id", KAYKAY_COUPLE_ID)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("Chat loading error:", error);
+    chatArea.innerHTML =
+      "<p>Could not load messages. Please try again.</p>";
+    return;
+  }
+
+  chatArea.innerHTML = "";
+
+  data.forEach(message => {
+    displaySavedMessage(message);
+  });
 
   chatArea.scrollTop = chatArea.scrollHeight;
 }
+
+/* Save and send a new message */
+
+messageForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const text = messageInput.value.trim();
+
+  if (!text || !currentUser) return;
+
+  const sendButton = messageForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  if (sendButton) sendButton.disabled = true;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("chat_messages")
+      .insert({
+        couple_id: KAYKAY_COUPLE_ID,
+        sender_id: currentUser.id,
+        message: text
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    displaySavedMessage(data);
+
+    messageInput.value = "";
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+  } catch (error) {
+    console.error("Message sending error:", error);
+    alert("Your message could not be saved. Please try again.");
+  } finally {
+    if (sendButton) sendButton.disabled = false;
+  }
+});
+
+
 
 messageForm.addEventListener("submit", event => {
   event.preventDefault();
