@@ -1792,3 +1792,106 @@ h1 span {
   }
 }
 
+
+/* =========================================
+   KAYKAY - CHICHI 3D COMPANION
+========================================= */
+
+.chichi-area {
+  height: 410px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  overflow: visible;
+}
+
+.chichi-stage {
+  width: 100%;
+  height: 265px;
+  max-width: 330px;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  transition: filter .3s ease;
+}
+
+#chichiModel {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+  filter: drop-shadow(0 12px 25px rgba(56,229,139,.18));
+}
+
+.robot-caption {
+  position: relative;
+  bottom: auto;
+  z-index: 3;
+  text-align: center;
+  margin-top: -2px;
+}
+
+.chichi-speak {
+  position: relative;
+  z-index: 3;
+  padding: 12px 23px;
+  border-radius: 18px;
+  border: 1px solid rgba(165,255,208,.3);
+  color: #052014;
+  background: linear-gradient(135deg,#a5ffd0,#38e58b);
+  font-weight: 700;
+  box-shadow: 0 0 22px rgba(56,229,139,.2);
+  transition: .25s ease;
+}
+
+.chichi-speak:active {
+  transform: scale(.94);
+}
+
+.chichi-status {
+  position: relative;
+  z-index: 3;
+  color: #8fae9b;
+  font-size: 11px;
+  text-align: center;
+  min-height: 16px;
+}
+
+.chichi-area.speaking .chichi-stage {
+  animation: chichiTalking .65s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 18px rgba(56,229,139,.5));
+}
+
+.chichi-area.speaking .chichi-speak {
+  box-shadow: 0 0 30px rgba(56,229,139,.55);
+}
+
+.chichi-area.happy .chichi-stage {
+  filter: drop-shadow(0 0 25px rgba(165,255,208,.65));
+}
+
+@keyframes chichiTalking {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-5px) scale(1.015); }
+}
+
+@media(max-width:600px) {
+  .chichi-area {
+    height: 390px;
+  }
+
+  .chichi-stage {
+    height: 245px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .chichi-area.speaking .chichi-stage {
+    animation: none;
+  }
+}
+
