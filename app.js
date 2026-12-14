@@ -409,18 +409,6 @@ messageForm.addEventListener("submit", async (event) => {
 });
 
 
-
-messageForm.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const text = messageInput.value.trim();
-
-  if (!text) return;
-
-  addMessage(text);
-  messageInput.value = "";
-});
-
 emojiButton.addEventListener("click", () => {
   emojiPanel.style.display =
     emojiPanel.style.display === "flex" ? "none" : "flex";
@@ -469,7 +457,7 @@ voiceButton.addEventListener("pointerdown", async (event) => {
     voiceStarting = true;
 
     voiceButton.classList.add("recording");
-    voiceButton.textContent = "🔴";
+    voiceButton.textContent = "💋";
 
     try {
         if (!navigator.mediaDevices?.getUserMedia ||
