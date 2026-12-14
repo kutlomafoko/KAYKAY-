@@ -8,6 +8,7 @@
   <title>KAYKAY | Just the two of us</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -95,19 +96,38 @@
       <p id="welcomeText" class="subtext">Welcome home.</p>
     </section>
 
-    <section class="robot-area">
-      <div class="orbit orbit-a"></div>
-      <div class="orbit orbit-b"></div>
-      <div class="robot-placeholder">
-        <div class="robot-face">
-          <span class="robot-eye"></span>
-          <span class="robot-eye"></span>
-          <span class="robot-mouth"></span>
-        </div>
-        <span class="robot-glow"></span>
-      </div>
-      <p class="robot-caption">KAYKAY AI <span>•</span> YOUR LITTLE COMPANION</p>
-    </section>
+<section class="robot-area chichi-area">
+  <div class="orbit orbit-a"></div>
+  <div class="orbit orbit-b"></div>
+
+  <div class="chichi-stage" id="chichiStage">
+    <model-viewer
+      id="chichiModel"
+      src="models/chichi.glb"
+      alt="Chichi, your KAYKAY AI companion"
+      camera-controls
+      auto-rotate
+      rotation-per-second="15deg"
+      autoplay
+      shadow-intensity="1"
+      exposure="1.2"
+      environment-image="neutral"
+      interaction-prompt="none">
+    </model-viewer>
+  </div>
+
+  <p class="robot-caption">
+    CHICHI <span>•</span> YOUR LITTLE COMPANION
+  </p>
+
+  <button type="button" id="chichiSpeakButton" class="chichi-speak">
+    💚 Talk to Chichi
+  </button>
+
+  <p id="chichiStatus" class="chichi-status">
+    Your little companion is here.
+  </p>
+</section>
 
     <section class="navigation-area">
       <p class="eyebrow">EXPLORE YOUR WORLD</p>
