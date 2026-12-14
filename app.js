@@ -1052,3 +1052,37 @@ async function startPersonalNotifications() {
     });
 }
 
+
+/* =========================================
+   KAYKAY - VIDEO CALL CAMERA TEST
+========================================= */
+
+const videoModeButton = document.getElementById("videoMode");
+const localCallVideo = document.getElementById("localCallVideo");
+const videoPlaceholder = document.getElementById("videoPlaceholder");
+const callStatus = document.getElementById("callStatus");
+
+let kaykayLocalStream = null;
+
+videoModeButton.addEventListener("click", async () => {
+  try {
+    callStatus.textContent = "Connecting your camera...";
+
+    kaykayLocalStream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true
+    });
+
+    localCallVideo.srcObject = kaykayLocalStream;
+    await localCallVideo.play();
+
+    videoPlaceholder.classList.add("hidden");
+    callStatus.textContent = "Camera connected 💚";
+
+  } catch (error) {
+    console.error("Camera error:", error);
+    callStatus.textContent =
+      "Camera or microphone permission was denied.";
+  }
+});
+
