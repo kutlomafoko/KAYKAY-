@@ -223,37 +223,44 @@ const featureDescriptions = {
 };
 
 function openFeature(feature) {
-  worldIntro.classList.add("hidden");
-  robotArea.classList.add("hidden");
-  navigationArea.classList.add("hidden");
+  const chatFeature = document.getElementById("chatFeature");
+  const callsFeature = document.getElementById("callsFeature");
+  const otherFeature = document.getElementById("otherFeature");
 
-  featureWorkspace.classList.remove("hidden");
+  const otherFeatureTitle = document.getElementById("otherFeatureTitle");
+  const otherFeatureDescription = document.getElementById("otherFeatureDescription");
 
-  workspaceTitle.textContent =
-    feature === "Chat" ? "Our Chat" : feature;
+  document.getElementById("workspaceTitle").textContent = feature;
 
-  workspaceTabs.forEach(tab => {
+  // Hide all feature screens first
+  chatFeature.classList.add("hidden");
+  callsFeature.classList.add("hidden");
+  otherFeature.classList.add("hidden");
+
+  if (feature === "Chat") {
+    chatFeature.classList.remove("hidden");
+    loadChatMessages();
+
+  } else if (feature === "Calls") {
+    callsFeature.classList.remove("hidden");
+
+  } else {
+    otherFeature.classList.remove("hidden");
+    otherFeatureTitle.textContent = feature;
+    otherFeatureDescription.textContent =
+      featureDescriptions[feature] || "We're building this part of your world.";
+  }
+
+  // Update selected workspace tab
+  document.querySelectorAll(".workspace-tab").forEach(tab => {
     tab.classList.toggle(
       "active",
       tab.dataset.feature === feature
     );
   });
-
-   if (feature === "Chat") {
-    chatFeature.classList.remove("hidden");
-    otherFeature.classList.add("hidden");
-
-    loadChatMessages();
-   } 
-   else {
-    chatFeature.classList.add("hidden");
-    otherFeature.classList.remove("hidden");
-
-    otherFeatureTitle.textContent = feature;
-    otherFeatureDescription.textContent =
-      featureDescriptions[feature] || "We're building this part of your world.";
-  }
 }
+
+
 
 /* Homepage floating cards */
 
