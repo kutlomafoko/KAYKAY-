@@ -709,32 +709,183 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 checkSession();
 
 
+
 /* =========================================
-   KAYKAY - CHICHI AI COMPANION
+   KAYKAY - PERSONAL AI COMPANIONS
 ========================================= */
 
+// ENTER THE TWO LOGIN EMAIL ADDRESSES HERE
+const MY_ACCOUNT_EMAIL = "YOUR_LOGIN_EMAIL_HERE".toLowerCase().trim();
+const PARTNER_ACCOUNT_EMAIL = "PARTNER_LOGIN_EMAIL_HERE".toLowerCase().trim();
+
+// Companion profiles
+const companions = {
+  chichi: {
+    id: "chichi",
+    name: "CHICHI",
+    model: "models/chichi.glb",
+    button: "💚 Talk to Chichi",
+    greeting:
+      "Hello, beautiful! I'm Chichi, your little KAYKAY companion. I'm so happy to see you again. Let's make today wonderful!",
+    idleAnimation: "Sitting",
+    greetingAnimation: "Look_Wave",
+    pitch: 1.15,
+    rate: 0.92
+  },
+
+  bubu: {
+    id: "bubu",
+    name: "BUBU",
+    model: "models/bubu.glb",
+    button: "💚 Talk to BuBu",
+    greeting:
+      "Hey boss! I'm BuBu, your personal KAYKAY companion. I'm happy you're here. Let's see what today has waiting for us!",
+    idleAnimation: "Sitting",
+    greetingAnimation: "Look_Wave",
+    pitch: 1.05,
+    rate: 0.95
+  }
+};
+
 const chichiModel = document.getElementById("chichiModel");
-const chichiStage = document.getElementById("chichiStage");
 const chichiArea = document.querySelector(".chichi-area");
 const chichiSpeakButton = document.getElementById("chichiSpeakButton");
 const chichiStatus = document.getElementById("chichiStatus");
+const companionCaption = document.querySelector(".robot-caption");
 
-let chichiSpeaking = false;
+let activeCompanion = null;
+let companionGreetingTimer = null;
 
+// Identify the owner and load their personal robot
+function loadPersonalCompanion() {
+  if (!currentUser) return;
+
+  const email = (currentUser.email || "").toLowerCase().trim();
+
+  if (email === MY_ACCOUNT_EMAIL) {
+    activeCompanion = companions.chichi;
+  } else if (email === PARTNER_ACCOUNT_EMAIL) {
+    activeCompanion = companions.bubu;
+  } else {
+    activeCompanion = null;
+
+    if (chichiStatus) {
+      chichiStatus.textContent =
+        "No companion has been assigned to this account yet.";
+    }
+
+    if (chichiSpeakButton) {
+      chichiSpeakButton.disabled = true;
+    }
+
+    return;
+  }
+
+  const companion = activeCompanion;
+
+  if (chichiModel) {
+    chichiModel.pause();
+    chichiModel.removeAttribute("animation-loop");
+  }
+
+  if (chichiArea) {
+    chichiArea.classList.remove("speaking", "happy", "bubu-mode");
+    chichiArea.classList.toggle(
+      "bubu-mode",
+      companion.id === "bubu"
+    );
+  }
+
+  if (companionCaption) {
+    companionCaption.innerHTML =
+      `${companion.name} <span>•</span> YOUR LITTLE COMPANION`;
+  }
+
+  if (chichiSpeakButton) {
+    chichiSpeakButton.disabled = false;
+    chichiSpeakButton.textContent = companion.button;
+  }
+
+  if (chichiStatus) {
+    chichiStatus.textContent =
+      `${companion.name} is waking up... 💚`;
+  }
+
+  // Stop an old greeting and load the correct model
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  clearTimeout(companionGreetingTimer);
+
+  if (chichiModel) {
+    chichiModel.removeAttribute("src");
+
+    setTimeout(() => {
+      if (activeCompanion !== companion) return;
+
+      chichiModel.setAttribute("src", companion.model);
+    }, 150);
+  }
+}
+
+// Play the companion's animations after the model loads
 if (chichiModel) {
   chichiModel.addEventListener("load", () => {
-    chichiStatus.textContent = "Chichi is awake and ready! 💚";
+    const companion = activeCompanion;
+    if (!companion) return;
+
+    if (chichiStatus) {
+      chichiStatus.textContent =
+        `${companion.name} is awake and ready! 💚`;
+    }
+
+    const animations = chichiModel.availableAnimations || [];
+
+    const wave = animations.find(name =>
+      name.toLowerCase().includes("look_wave")
+    );
+
+    const idle = animations.find(name =>
+      name.toLowerCase().includes("sitting")
+    );
+
+    chichiModel.removeAttribute("animation-loop");
+
+    if (wave) {
+      chichiModel.animationName = wave;
+      chichiModel.play();
+
+      // Return to the resting animation after the greeting
+      companionGreetingTimer = setTimeout(() => {
+        if (activeCompanion !== companion) return;
+
+        if (idle) {
+          chichiModel.setAttribute("animation-loop", "");
+          chichiModel.animationName = idle;
+          chichiModel.play();
+        }
+      }, 3500);
+
+    } else if (idle) {
+      chichiModel.setAttribute("animation-loop", "");
+      chichiModel.animationName = idle;
+      chichiModel.play();
+    }
   });
 
   chichiModel.addEventListener("error", () => {
-    chichiStatus.textContent =
-      "Chichi couldn't load. Please check her model file.";
+    if (chichiStatus) {
+      chichiStatus.textContent =
+        "I couldn't load my 3D model. Please check my model file.";
+    }
   });
 }
 
+// Let the active companion speak
 if (chichiSpeakButton) {
-
   chichiSpeakButton.addEventListener("click", () => {
+    if (!activeCompanion) return;
 
     if (!("speechSynthesis" in window)) {
       chichiStatus.textContent =
@@ -742,44 +893,48 @@ if (chichiSpeakButton) {
       return;
     }
 
-    // Stop any previous speech.
     window.speechSynthesis.cancel();
 
-    const message =
-      "Hello, beautiful! I'm Chichi, your little KAYKAY companion. " +
-      "I'm so happy to be here with you. " +
-      "This is our little world, filled with love and special moments. " +
-      "Let's make it wonderful together!";
+    const companion = activeCompanion;
+    const voice = new SpeechSynthesisUtterance(
+      companion.greeting
+    );
 
-    const voice = new SpeechSynthesisUtterance(message);
-
-    voice.rate = 0.92;
-    voice.pitch = 1.15;
+    voice.rate = companion.rate;
+    voice.pitch = companion.pitch;
     voice.volume = 1;
 
     voice.onstart = () => {
-      chichiSpeaking = true;
-      chichiArea.classList.add("speaking", "happy");
-      chichiStatus.textContent = "Chichi is talking to you... 💚";
-      chichiSpeakButton.textContent = "✨ Chichi is speaking";
+      if (activeCompanion !== companion) return;
+
+      chichiArea?.classList.add("speaking", "happy");
+      chichiStatus.textContent =
+        `${companion.name} is talking to you... 💚`;
+
+      chichiSpeakButton.textContent =
+        `✨ ${companion.name} is speaking`;
     };
 
     voice.onend = () => {
-      chichiSpeaking = false;
-      chichiArea.classList.remove("speaking");
+      if (activeCompanion !== companion) return;
+
+      chichiArea?.classList.remove("speaking");
       chichiStatus.textContent = "That was lovely! 💚";
-      chichiSpeakButton.textContent = "💚 Talk to Chichi";
+      chichiSpeakButton.textContent = companion.button;
 
       setTimeout(() => {
-        chichiArea.classList.remove("happy");
+        chichiArea?.classList.remove("happy");
       }, 1500);
     };
 
     voice.onerror = () => {
-      chichiSpeaking = false;
-      chichiArea.classList.remove("speaking", "happy");
-      chichiStatus.textContent = "I couldn't speak. Please try again.";
-      chichiSpeakButton.textContent = "💚 Talk to Chichi";
+      if (activeCompanion !== companion) return;
+
+      chichiArea?.classList.remove("speaking", "happy");
+      chichiStatus.textContent =
+        "I couldn't speak. Please try again.";
+
+      chichiSpeakButton.textContent = companion.button;
     };
 
     window.speechSynthesis.speak(voice);
