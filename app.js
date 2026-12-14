@@ -717,8 +717,8 @@ checkSession();
 ========================================= */
 
 // ENTER THE TWO LOGIN EMAIL ADDRESSES HERE
-const MY_ACCOUNT_EMAIL = "YOUR_LOGIN_EMAIL_HERE".toLowerCase().trim();
-const PARTNER_ACCOUNT_EMAIL = "PARTNER_LOGIN_EMAIL_HERE".toLowerCase().trim();
+const MY_ACCOUNT_EMAIL = "mafokokutlo456@gmail.com".toLowerCase().trim();
+const PARTNER_ACCOUNT_EMAIL = "hulekatlo06@gmail.com".toLowerCase().trim();
 
 // Companion profiles
 const companions = {
