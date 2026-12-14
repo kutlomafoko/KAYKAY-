@@ -1895,3 +1895,91 @@ h1 span {
   }
 }
 
+
+/* =========================================
+   KAYKAY - BUBU PERSONAL DESIGN
+========================================= */
+
+.chichi-area.bubu-mode {
+  --bubu-cyan: #55eaff;
+  --bubu-blue: #668cff;
+  --bubu-glow: rgba(85, 234, 255, .35);
+}
+
+/* Glowing holographic stage */
+
+.chichi-area.bubu-mode .chichi-stage {
+  isolation: isolate;
+}
+
+.chichi-area.bubu-mode .chichi-stage::before {
+  content: "";
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(85,234,255,.22),
+    rgba(102,140,255,.12) 48%,
+    transparent 72%
+  );
+  box-shadow: 0 0 55px rgba(85,234,255,.16);
+  animation: bubuAura 4s ease-in-out infinite alternate;
+  z-index: -1;
+}
+
+/* Robot glow */
+
+.chichi-area.bubu-mode #chichiModel {
+  filter:
+    drop-shadow(0 0 12px rgba(85,234,255,.35))
+    drop-shadow(0 12px 24px rgba(102,140,255,.2));
+}
+
+/* BuBu's identity */
+
+.chichi-area.bubu-mode .robot-caption {
+  color: #8cefff;
+  letter-spacing: 2px;
+}
+
+/* BuBu's personal button */
+
+.chichi-area.bubu-mode .chichi-speak {
+  background: linear-gradient(135deg,#b2f7ff,#55eaff,#668cff);
+  color: #061322;
+  border: 1px solid rgba(173,245,255,.6);
+  box-shadow: 0 0 22px rgba(85,234,255,.25);
+}
+
+.chichi-area.bubu-mode .chichi-status {
+  color: #91dff4;
+}
+
+/* Speaking glow */
+
+.chichi-area.bubu-mode.speaking .chichi-stage {
+  filter: drop-shadow(0 0 25px rgba(85,234,255,.65));
+}
+
+.chichi-area.bubu-mode.speaking .chichi-speak {
+  box-shadow: 0 0 32px rgba(85,234,255,.55);
+}
+
+@keyframes bubuAura {
+  from {
+    transform: scale(.9);
+    opacity: .65;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .chichi-area.bubu-mode .chichi-stage::before {
+    animation: none;
+  }
+}
