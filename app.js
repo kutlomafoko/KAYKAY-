@@ -244,7 +244,8 @@ function openFeature(feature) {
     otherFeature.classList.add("hidden");
 
     loadChatMessages();
-  else {
+   } 
+   else {
     chatFeature.classList.add("hidden");
     otherFeature.classList.remove("hidden");
 
