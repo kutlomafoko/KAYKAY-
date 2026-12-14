@@ -239,15 +239,12 @@ function openFeature(feature) {
     );
   });
 
-  if (feature === "Chat") {
+   if (feature === "Chat") {
     chatFeature.classList.remove("hidden");
     otherFeature.classList.add("hidden");
 
-    setTimeout(() => {
-      const chatArea = document.getElementById("chatArea");
-      chatArea.scrollTop = chatArea.scrollHeight;
-    }, 50);
-  } else {
+    loadChatMessages();
+  else {
     chatFeature.classList.add("hidden");
     otherFeature.classList.remove("hidden");
 
