@@ -230,45 +230,63 @@ const featureDescriptions = {
   "Settings": "Manage your profile, privacy and preferences."
 };
 
+
 function openFeature(feature) {
-  const chatFeature = document.getElementById("chatFeature");
-  const callsFeature = document.getElementById("callsFeature");
-  const otherFeature = document.getElementById("otherFeature");
+  // Make sure the workspace elements exist
+  if (!featureWorkspace) {
+    console.error("KAYKAY workspace is missing.");
+    return;
+  }
 
-  const otherFeatureTitle = document.getElementById("otherFeatureTitle");
-  const otherFeatureDescription = document.getElementById("otherFeatureDescription");
+  // Hide the homepage sections
+  worldIntro?.classList.add("hidden");
+  robotArea?.classList.add("hidden");
+  navigationArea?.classList.add("hidden");
 
-  document.getElementById("workspaceTitle").textContent = feature;
+  // Show the feature workspace
+  featureWorkspace.classList.remove("hidden");
 
-  // Hide all feature screens first
+  // Update the heading
+  workspaceTitle.textContent = feature;
+
+  // Hide all feature screens
   chatFeature.classList.add("hidden");
-  callsFeature.classList.add("hidden");
+
+  const callsFeature = document.getElementById("callsFeature");
+  callsFeature?.classList.add("hidden");
+
   otherFeature.classList.add("hidden");
 
+  // Open the selected feature
   if (feature === "Chat") {
     chatFeature.classList.remove("hidden");
     loadChatMessages();
 
   } else if (feature === "Calls") {
-    callsFeature.classList.remove("hidden");
+    if (callsFeature) {
+      callsFeature.classList.remove("hidden");
+    }
 
   } else {
     otherFeature.classList.remove("hidden");
+
     otherFeatureTitle.textContent = feature;
+
     otherFeatureDescription.textContent =
-      featureDescriptions[feature] || "We're building this part of your world.";
+      featureDescriptions[feature] ||
+      "We're building this part of your world.";
   }
 
-  // Update selected workspace tab
+  // Highlight the selected navigation tab
   document.querySelectorAll(".workspace-tab").forEach(tab => {
     tab.classList.toggle(
       "active",
       tab.dataset.feature === feature
     );
   });
+
+  window.scrollTo(0, 0);
 }
-
-
 
 /* Homepage floating cards */
 
