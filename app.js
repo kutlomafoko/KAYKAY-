@@ -5,6 +5,7 @@
 
 const SUPABASE_URL = "https://vbwiwyvcxxdktaiwvzsl.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ViAQ7RxNb6KmUP84fSGchQ_fpuz2_lQ";
+const KAYKAY_COUPLE_ID = "7f8c2d91-6a43-4b75-9e12-3c5d8a0f6b21";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
