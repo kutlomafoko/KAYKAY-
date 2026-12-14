@@ -167,9 +167,11 @@ enterWorld.addEventListener("click", () => {
     "Beautiful human";
 
   welcomeText.textContent =
-    `Welcome home, ${name}. Your world is ready.`;
+  `Welcome home, ${name}. Your world is ready.`;
 
-  showPage(worldPage);
+loadPersonalCompanion();
+
+showPage(worldPage);
 });
 
 /* =========================================
