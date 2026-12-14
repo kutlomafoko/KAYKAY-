@@ -180,6 +180,12 @@ showPage(worldPage);
 
 async function logOut() {
   const { error } = await supabaseClient.auth.signOut();
+   if (notificationChannel) {
+  await supabaseClient.removeChannel(notificationChannel);
+  notificationChannel = null;
+}
+
+window.speechSynthesis?.cancel();
 
   if (error) {
     alert(error.message);
