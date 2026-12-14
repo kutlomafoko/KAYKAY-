@@ -784,6 +784,7 @@ function loadPersonalCompanion() {
   }
 
   const companion = activeCompanion;
+  startPersonalNotifications();
 
   if (chichiModel) {
     chichiModel.pause();
