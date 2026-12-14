@@ -943,3 +943,87 @@ if (chichiSpeakButton) {
   });
 }
 
+
+/* =========================================
+   KAYKAY - PERSONAL REALTIME NOTIFICATIONS
+========================================= */
+
+let notificationChannel = null;
+
+async function startPersonalNotifications() {
+  if (!currentUser || !activeCompanion) return;
+
+  // Remove any previous user's notification listener
+  if (notificationChannel) {
+    await supabaseClient.removeChannel(notificationChannel);
+    notificationChannel = null;
+  }
+
+  const listeningUserId = currentUser.id;
+
+  notificationChannel = supabaseClient
+    .channel("personal-notifications-" + listeningUserId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "user_notifications",
+        filter: "user_id=eq." + listeningUserId
+      },
+      (payload) => {
+        // Ignore notifications if the logged-in account changed
+        if (!currentUser || currentUser.id !== listeningUserId) return;
+
+        const notification = payload.new;
+        const companion = activeCompanion;
+
+        if (!companion) return;
+
+        const message =
+          notification.message ||
+          "You have a new notification!";
+
+        if (chichiStatus) {
+          chichiStatus.textContent =
+            "💌 " + message;
+        }
+
+        // Give the correct companion a speaking glow
+        chichiArea?.classList.add("speaking", "happy");
+
+        // Announce the notification when browser speech is available
+        if (
+          "speechSynthesis" in window &&
+          !window.speechSynthesis.speaking
+        ) {
+          const announcement =
+            new SpeechSynthesisUtterance(message);
+
+          announcement.rate = companion.rate;
+          announcement.pitch = companion.pitch;
+          announcement.volume = 1;
+
+          announcement.onend = () => {
+            if (activeCompanion !== companion) return;
+
+            chichiArea?.classList.remove("speaking");
+
+            if (chichiStatus) {
+              chichiStatus.textContent =
+                companion.name + " is here for you! 💚";
+            }
+          };
+
+          window.speechSynthesis.speak(announcement);
+        }
+      }
+    )
+    .subscribe((status) => {
+      console.log(
+        "Personal notification connection:",
+        status
+      );
+    });
+}
+
