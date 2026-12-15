@@ -1692,7 +1692,9 @@ async function cinemaCreatePeerConnection() {
   if (cinemaPeerConnection) return cinemaPeerConnection;
 
   cinemaPeerConnection =
-    new RTCPeerConnection(cinemaIceServers);
+    new RTCPeerConnection({
+      iceServers: await cinemaGetIceServers()
+    });
 
   cinemaCameraStream.getTracks().forEach(track => {
     cinemaPeerConnection.addTrack(track, cinemaCameraStream);
