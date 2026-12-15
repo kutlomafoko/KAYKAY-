@@ -1231,21 +1231,9 @@ async function loadCinemaMovies() {
       watchButton.type = "button";
       watchButton.textContent = "▶ Watch movie";
 
-      watchButton.addEventListener("click", async () => {
-
-        const player = document.getElementById("cinemaMoviePlayer");
-        const placeholder = document.getElementById("cinemaPlaceholder");
-
-        player.src = signedFile.signedUrl;
-        placeholder.classList.add("hidden");
-
-        try {
-          await player.play();
-        } catch (error) {
-          console.error("Playback error:", error);
-        }
-
-      });
+      watchButton.addEventListener("click", () => {
+  selectCinemaMovie(filePath);
+});
 
       card.appendChild(title);
       card.appendChild(watchButton);
