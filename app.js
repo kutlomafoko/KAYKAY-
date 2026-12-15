@@ -1905,3 +1905,51 @@ function cinemaCleanupCall() {
 if (cinemaEndCallButton) {
   cinemaEndCallButton.addEventListener("click", cinemaEndCall);
 }
+
+
+
+/* =========================================
+   KAYKAY CINEMA - MIC AND CAMERA CONTROLS
+========================================= */
+
+const cinemaMicButton =
+  document.getElementById("cinemaMicButton");
+
+const cinemaCameraButton =
+  document.getElementById("cinemaCameraButton");
+
+// Enable controls when the local camera is ready
+function cinemaEnableMediaControls() {
+  if (cinemaMicButton) cinemaMicButton.disabled = false;
+  if (cinemaCameraButton) cinemaCameraButton.disabled = false;
+}
+
+// Microphone: mute and unmute
+if (cinemaMicButton) {
+  cinemaMicButton.addEventListener("click", () => {
+    const audioTrack = cinemaCameraStream?.getAudioTracks()[0];
+
+    if (!audioTrack) return;
+
+    audioTrack.enabled = !audioTrack.enabled;
+
+    cinemaMicButton.textContent = audioTrack.enabled
+      ? "🎙️ Mute microphone"
+      : "🔇 Unmute microphone";
+  });
+}
+
+// Camera: turn video on and off
+if (cinemaCameraButton) {
+  cinemaCameraButton.addEventListener("click", () => {
+    const videoTrack = cinemaCameraStream?.getVideoTracks()[0];
+
+    if (!videoTrack) return;
+
+    videoTrack.enabled = !videoTrack.enabled;
+
+    cinemaCameraButton.textContent = videoTrack.enabled
+      ? "📷 Turn camera off"
+      : "📷 Turn camera on";
+  });
+}
