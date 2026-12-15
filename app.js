@@ -1969,19 +1969,23 @@ if (cinemaCameraButton) {
 /* =========================================
    KAYKAY CINEMA - DRAG CAMERA WINDOWS
 ========================================= */
+/* =========================================
+   CINEMA - DRAG CAMERA WINDOWS
+   Works in portrait and landscape
+========================================= */
 
 document.querySelectorAll(".cinema-viewer").forEach(viewer => {
+
   let dragging = false;
   let offsetX = 0;
   let offsetY = 0;
 
   viewer.addEventListener("pointerdown", event => {
-    
 
-    const screen = viewer.closest(".cinema-screen");
-    if (!screen) return;
+    const dragArea = viewer.closest(".cinema-viewers");
+    if (!dragArea) return;
 
-    const screenRect = screen.getBoundingClientRect();
+    const areaRect = dragArea.getBoundingClientRect();
     const viewerRect = viewer.getBoundingClientRect();
 
     dragging = true;
@@ -1997,28 +2001,29 @@ document.querySelectorAll(".cinema-viewer").forEach(viewer => {
   });
 
   viewer.addEventListener("pointermove", event => {
+
     if (!dragging) return;
 
-    const screen = viewer.closest(".cinema-screen");
-    if (!screen) return;
+    const dragArea = viewer.closest(".cinema-viewers");
+    if (!dragArea) return;
 
-    const screenRect = screen.getBoundingClientRect();
+    const areaRect = dragArea.getBoundingClientRect();
 
-    let newLeft = event.clientX - screenRect.left - offsetX;
-    let newTop = event.clientY - screenRect.top - offsetY;
+    let newLeft = event.clientX - areaRect.left - offsetX;
+    let newTop = event.clientY - areaRect.top - offsetY;
 
     newLeft = Math.max(
       0,
-      Math.min(newLeft, screenRect.width - viewer.offsetWidth)
+      Math.min(newLeft, areaRect.width - viewer.offsetWidth)
     );
 
     newTop = Math.max(
       0,
-      Math.min(newTop, screenRect.height - viewer.offsetHeight)
+      Math.min(newTop, areaRect.height - viewer.offsetHeight)
     );
 
-    viewer.style.left = (newLeft / screenRect.width * 100) + "%";
-    viewer.style.top = (newTop / screenRect.height * 100) + "%";
+    viewer.style.left = newLeft + "px";
+    viewer.style.top = newTop + "px";
   });
 
   function stopDragging() {
@@ -2027,4 +2032,5 @@ document.querySelectorAll(".cinema-viewer").forEach(viewer => {
 
   viewer.addEventListener("pointerup", stopDragging);
   viewer.addEventListener("pointercancel", stopDragging);
+
 });
