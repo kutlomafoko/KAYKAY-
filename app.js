@@ -268,6 +268,7 @@ function openFeature(feature) {
 
     cinemaFeature?.classList.remove("hidden");
      loadCinemaMovies();
+     startCinemaSync();
 
   } else {
 
