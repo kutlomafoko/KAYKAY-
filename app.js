@@ -1253,3 +1253,310 @@ async function loadCinemaMovies() {
   }
 }
 
+
+/* =========================================
+   KAYKAY CINEMA - SHARED PLAYBACK SYNC
+========================================= */
+
+let cinemaSyncChannel = null;
+let applyingRemoteCinemaState = false;
+let lastCinemaPositionUpdate = 0;
+
+const cinemaPlayer = document.getElementById("cinemaMoviePlayer");
+const cinemaPlaceholder = document.getElementById("cinemaPlaceholder");
+
+// Prevent remote actions from being sent straight back
+function suppressCinemaEvents() {
+  applyingRemoteCinemaState = true;
+
+  setTimeout(() => {
+    applyingRemoteCinemaState = false;
+  }, 1000);
+}
+
+// Send playback information to Supabase
+async function saveCinemaState(status, position, moviePath) {
+
+  if (!currentUser) return;
+
+  const { error } = await supabaseClient
+    .from("cinema_sync_state")
+    .upsert({
+      couple_id: KAYKAY_COUPLE_ID,
+      movie_path: moviePath,
+      playback_status: status,
+      playback_position: position,
+      updated_by: currentUser.id,
+      updated_at: new Date().toISOString()
+    }, {
+      onConflict: "couple_id"
+    });
+
+  if (error) {
+    console.error("Cinema sync save error:", error);
+  }
+}
+
+// Select a movie and share that selection
+async function selectCinemaMovie(filePath) {
+
+  if (!currentUser || !cinemaPlayer) return;
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .storage
+      .from("cinema-movies")
+      .createSignedUrl(filePath, 3600);
+
+    if (error) throw error;
+
+    suppressCinemaEvents();
+
+    cinemaPlayer.pause();
+    cinemaPlayer.src = data.signedUrl;
+    cinemaPlayer.load();
+
+    cinemaPlaceholder?.classList.add("hidden");
+
+    await new Promise((resolve, reject) => {
+
+      cinemaPlayer.addEventListener("loadedmetadata", resolve, {
+        once: true
+      });
+
+      cinemaPlayer.addEventListener("error", reject, {
+        once: true
+      });
+
+    });
+
+    cinemaPlayer.currentTime = 0;
+
+    await saveCinemaState(
+      "paused",
+      0,
+      filePath
+    );
+
+    // Start playback after the user selects the movie
+    try {
+      await cinemaPlayer.play();
+    } catch (error) {
+      console.log("Tap Play to begin watching:", error);
+    }
+
+  } catch (error) {
+
+    console.error("Movie selection error:", error);
+    alert("Could not open this movie. Please try again.");
+
+  }
+}
+
+// Apply a movie and its playback position from the other account
+async function applyCinemaState(state) {
+
+  if (!state || !cinemaPlayer || !currentUser) return;
+
+  if (!state.movie_path) return;
+
+  try {
+
+    // Only load a new movie if necessary
+    if (
+      cinemaPlayer.dataset.moviePath !== state.movie_path
+    ) {
+
+      const { data, error } = await supabaseClient
+        .storage
+        .from("cinema-movies")
+        .createSignedUrl(state.movie_path, 3600);
+
+      if (error) throw error;
+
+      suppressCinemaEvents();
+
+      cinemaPlayer.pause();
+      cinemaPlayer.src = data.signedUrl;
+      cinemaPlayer.dataset.moviePath = state.movie_path;
+      cinemaPlayer.load();
+
+      cinemaPlaceholder?.classList.add("hidden");
+
+      await new Promise((resolve, reject) => {
+
+        cinemaPlayer.addEventListener("loadedmetadata", resolve, {
+          once: true
+        });
+
+        cinemaPlayer.addEventListener("error", reject, {
+          once: true
+        });
+
+      });
+    }
+
+    suppressCinemaEvents();
+
+    const targetPosition = Number(state.playback_position) || 0;
+
+    // Correct playback drift when the difference is noticeable
+    if (
+      Math.abs(cinemaPlayer.currentTime - targetPosition) > 1.5
+    ) {
+      cinemaPlayer.currentTime = targetPosition;
+    }
+
+    if (state.playback_status === "playing") {
+
+      try {
+        await cinemaPlayer.play();
+      } catch (error) {
+        console.log(
+          "Browser needs a user tap before remote playback can start.",
+          error
+        );
+      }
+
+    } else {
+
+      cinemaPlayer.pause();
+
+    }
+
+  } catch (error) {
+
+    console.error("Could not apply shared cinema state:", error);
+
+  }
+}
+
+// Listen for the other partner's changes
+async function startCinemaSync() {
+
+  if (!currentUser || !cinemaPlayer) return;
+
+  if (cinemaSyncChannel) {
+    return;
+  }
+
+  cinemaSyncChannel = supabaseClient
+    .channel("kaykay-shared-cinema")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "cinema_sync_state",
+        filter: "couple_id=eq." + KAYKAY_COUPLE_ID
+      },
+      async (payload) => {
+
+        const state = payload.new;
+
+        if (!state) return;
+
+        // Ignore changes made by this same account
+        if (state.updated_by === currentUser?.id) return;
+
+        await applyCinemaState(state);
+
+      }
+    )
+    .subscribe(async (status) => {
+
+      console.log("Cinema sync connection:", status);
+
+      if (status === "SUBSCRIBED") {
+
+        // Load the last saved shared movie state
+        const { data, error } = await supabaseClient
+          .from("cinema_sync_state")
+          .select("*")
+          .eq("couple_id", KAYKAY_COUPLE_ID)
+          .maybeSingle();
+
+        if (error) {
+          console.error("Cinema sync loading error:", error);
+          return;
+        }
+
+        if (data) {
+          await applyCinemaState(data);
+        }
+
+      }
+
+    });
+
+}
+
+// Share Play and Pause
+if (cinemaPlayer) {
+
+  cinemaPlayer.addEventListener("play", async () => {
+
+    if (applyingRemoteCinemaState) return;
+
+    await saveCinemaState(
+      "playing",
+      cinemaPlayer.currentTime,
+      cinemaPlayer.dataset.moviePath || null
+    );
+
+  });
+
+  cinemaPlayer.addEventListener("pause", async () => {
+
+    if (applyingRemoteCinemaState) return;
+
+    if (!cinemaPlayer.dataset.moviePath) return;
+
+    await saveCinemaState(
+      "paused",
+      cinemaPlayer.currentTime,
+      cinemaPlayer.dataset.moviePath
+    );
+
+  });
+
+  // Share skipping forward and backward
+  cinemaPlayer.addEventListener("seeked", async () => {
+
+    if (applyingRemoteCinemaState) return;
+
+    if (!cinemaPlayer.dataset.moviePath) return;
+
+    await saveCinemaState(
+      cinemaPlayer.paused ? "paused" : "playing",
+      cinemaPlayer.currentTime,
+      cinemaPlayer.dataset.moviePath
+    );
+
+  });
+
+  // Periodically share the current position while playing
+  cinemaPlayer.addEventListener("timeupdate", async () => {
+
+    if (applyingRemoteCinemaState) return;
+
+    if (cinemaPlayer.paused) return;
+
+    if (!cinemaPlayer.dataset.moviePath) return;
+
+    const now = Date.now();
+
+    if (now - lastCinemaPositionUpdate < 5000) return;
+
+    lastCinemaPositionUpdate = now;
+
+    await saveCinemaState(
+      "playing",
+      cinemaPlayer.currentTime,
+      cinemaPlayer.dataset.moviePath
+    );
+
+  });
+
+}
