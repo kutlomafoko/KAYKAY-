@@ -2408,3 +2408,113 @@ h1 span {
     top: 8%;
   }
 }
+
+/* =========================================
+   KAYKAY CINEMA - PORTRAIT & LANDSCAPE
+========================================= */
+
+.cinema-stage {
+  position: relative;
+  width: 100%;
+}
+
+/* Keep the existing horizontal movie screen */
+.cinema-stage .cinema-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+/* PORTRAIT: cameras underneath the movie */
+.cinema-stage .cinema-viewers {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  margin: 12px 0 28px;
+  display: block;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cinema-stage .cinema-viewer {
+  position: absolute;
+  top: 0;
+  width: calc(50% - 6px);
+  height: 120px;
+  aspect-ratio: auto;
+  margin: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cinema-stage .cinema-viewer:first-child {
+  left: 0;
+  right: auto;
+}
+
+.cinema-stage .cinema-viewer:last-child {
+  left: auto;
+  right: 0;
+}
+
+.cinema-stage .cinema-viewer:active {
+  cursor: grabbing;
+}
+
+/* LANDSCAPE: cameras float inside the movie screen */
+@media (orientation: landscape) {
+
+  .cinema-stage {
+    position: relative;
+  }
+
+  .cinema-stage .cinema-screen {
+    aspect-ratio: 16 / 9;
+    max-height: 78vh;
+  }
+
+  .cinema-stage .cinema-viewers {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .cinema-stage .cinema-viewer {
+    position: absolute;
+    width: min(19%, 155px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    pointer-events: auto;
+  }
+
+  .cinema-stage .cinema-viewer:first-child {
+    left: 3%;
+    right: auto;
+    top: 8%;
+  }
+
+  .cinema-stage .cinema-viewer:last-child {
+    left: auto;
+    right: 3%;
+    top: 8%;
+  }
+}
+
+/* Keep camera windows comfortable on narrow phones */
+@media (max-width: 380px) {
+  .cinema-stage .cinema-viewers {
+    height: 105px;
+  }
+
+  .cinema-stage .cinema-viewer {
+    height: 105px;
+  }
+}
