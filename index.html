@@ -354,6 +354,72 @@
 
   <!-- OTHER FEATURE SCREENS -->
   <div id="otherFeature" class="feature-screen hidden">
+    
+<!-- KAYKAY CINEMA -->
+<div id="cinemaFeature" class="feature-screen hidden">
+
+  <div class="cinema-intro">
+    <p class="eyebrow">YOUR PRIVATE MOVIE ROOM</p>
+    <h2>Our little <span>cinema.</span></h2>
+    <p>Two screens. One movie. Together.</p>
+  </div>
+
+  <!-- MAIN MOVIE SCREEN -->
+  <div class="cinema-screen">
+    <video id="cinemaMoviePlayer" controls playsinline>
+    </video>
+
+    <div id="cinemaPlaceholder" class="cinema-placeholder">
+      <span>🎬</span>
+      <h3>Our big screen</h3>
+      <p>Choose a movie to begin.</p>
+    </div>
+  </div>
+
+  <!-- BOTH VIEWERS -->
+  <div class="cinema-viewers">
+
+    <div class="cinema-viewer">
+      <video id="cinemaLocalVideo" autoplay muted playsinline></video>
+      <div id="cinemaLocalPlaceholder">Your camera</div>
+      <p>You 💚</p>
+    </div>
+
+    <div class="cinema-viewer">
+      <video id="cinemaPartnerVideo" autoplay playsinline></video>
+      <div id="cinemaPartnerPlaceholder">Partner's camera</div>
+      <p>Your favourite person 💚</p>
+    </div>
+
+  </div>
+
+  <!-- MOVIE UPLOAD -->
+  <div class="cinema-library">
+
+    <h3>Our movie collection</h3>
+    <p>Upload a movie for both of you to enjoy.</p>
+
+    <input
+      type="file"
+      id="cinemaUploadInput"
+      accept="video/*"
+      hidden
+    >
+
+    <button type="button" id="cinemaUploadButton">
+      ＋ Upload a movie
+    </button>
+
+    <p id="cinemaUploadStatus">
+      Your private collection is waiting.
+    </p>
+
+    <div id="cinemaMovieLibrary"></div>
+
+  </div>
+
+</div>
+
     <div class="coming-soon-content">
       <div class="coming-soon-icon">✧</div>
       <h2 id="otherFeatureTitle">Coming soon</h2>
