@@ -2212,3 +2212,23 @@ h1 span {
   font-size: 12px;
   text-align: center;
 }
+
+
+#cinemaMicButton,
+#cinemaCameraButton {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  background: #102017;
+  color: #a5ffd0;
+  border: 1px solid rgba(56,229,139,.3);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cinemaMicButton:disabled,
+#cinemaCameraButton:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
