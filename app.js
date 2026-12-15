@@ -1901,6 +1901,16 @@ function cinemaCleanupCall() {
 
   if (cinemaConnectButton) cinemaConnectButton.disabled = false;
   if (cinemaEndCallButton) cinemaEndCallButton.disabled = true;
+
+   if (cinemaMicButton) {
+  cinemaMicButton.disabled = true;
+  cinemaMicButton.textContent = "🎙️ Mute microphone";
+}
+
+if (cinemaCameraButton) {
+  cinemaCameraButton.disabled = true;
+  cinemaCameraButton.textContent = "📷 Turn camera off";
+}
 }
 
 if (cinemaEndCallButton) {
