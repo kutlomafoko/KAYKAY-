@@ -212,6 +212,7 @@ const robotArea = document.querySelector(".robot-area");
 const navigationArea = document.querySelector(".navigation-area");
 
 const chatFeature = document.getElementById("chatFeature");
+const cinemaFeature = document.getElementById("cinemaFeature");
 const otherFeature = document.getElementById("otherFeature");
 
 const otherFeatureTitle = document.getElementById("otherFeatureTitle");
@@ -225,50 +226,51 @@ const featureDescriptions = {
   "KAYKAY AI": "Your little AI companion will live here.",
   "Games": "Enjoy fun games and challenges together.",
   "Our World": "Your relationship timeline, anniversaries and shared calendar.",
-  "Memories": "Your favourite pictures, videos and special moments.",
+  "Cinema": "Lets enjoy movies together Babes💋.",
   "Notifications": "Your messages, reminders and important updates.",
   "Settings": "Manage your profile, privacy and preferences."
 };
 
-
 function openFeature(feature) {
-  // Make sure the workspace elements exist
   if (!featureWorkspace) {
     console.error("KAYKAY workspace is missing.");
     return;
   }
 
-  // Hide the homepage sections
+  // Hide homepage
   worldIntro?.classList.add("hidden");
   robotArea?.classList.add("hidden");
   navigationArea?.classList.add("hidden");
 
-  // Show the feature workspace
+  // Show workspace
   featureWorkspace.classList.remove("hidden");
 
-  // Update the heading
   workspaceTitle.textContent = feature;
 
-  // Hide all feature screens
-  chatFeature.classList.add("hidden");
+  // Hide every feature screen first
+  chatFeature?.classList.add("hidden");
+  document.getElementById("callsFeature")?.classList.add("hidden");
+  cinemaFeature?.classList.add("hidden");
+  otherFeature?.classList.add("hidden");
 
-  const callsFeature = document.getElementById("callsFeature");
-  callsFeature?.classList.add("hidden");
-
-  otherFeature.classList.add("hidden");
-
-  // Open the selected feature
+  // Open selected feature
   if (feature === "Chat") {
-    chatFeature.classList.remove("hidden");
+
+    chatFeature?.classList.remove("hidden");
     loadChatMessages();
 
   } else if (feature === "Calls") {
-    if (callsFeature) {
-      callsFeature.classList.remove("hidden");
-    }
+
+    document.getElementById("callsFeature")
+      ?.classList.remove("hidden");
+
+  } else if (feature === "Cinema") {
+
+    cinemaFeature?.classList.remove("hidden");
 
   } else {
-    otherFeature.classList.remove("hidden");
+
+    otherFeature?.classList.remove("hidden");
 
     otherFeatureTitle.textContent = feature;
 
@@ -277,7 +279,7 @@ function openFeature(feature) {
       "We're building this part of your world.";
   }
 
-  // Highlight the selected navigation tab
+  // Highlight selected tab
   document.querySelectorAll(".workspace-tab").forEach(tab => {
     tab.classList.toggle(
       "active",
@@ -763,7 +765,7 @@ const companions = {
     id: "bubu",
     name: "BUBU",
     model: "models/bubu.glb",
-    button: "💚 Talk to BuBu",
+    button: "💙 Talk to BuBu",
     greeting:
       "Hey boss! I'm BuBu, your personal KAYKAY companion. I'm happy you're here. Let's see what today has waiting for us!",
     idleAnimation: "Sitting",
