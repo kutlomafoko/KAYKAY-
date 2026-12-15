@@ -1976,9 +1976,7 @@ document.querySelectorAll(".cinema-viewer").forEach(viewer => {
   let offsetY = 0;
 
   viewer.addEventListener("pointerdown", event => {
-    if (!window.matchMedia("(orientation: landscape)").matches) {
-      return;
-    }
+    
 
     const screen = viewer.closest(".cinema-screen");
     if (!screen) return;
