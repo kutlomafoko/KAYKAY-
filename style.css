@@ -2518,3 +2518,17 @@ h1 span {
     height: 105px;
   }
 }
+
+/* Extra room for resizing cameras in portrait */
+@media (orientation: portrait) {
+  .cinema-stage .cinema-viewers {
+    height: 170px;
+  }
+}
+
+/* Touch gestures belong to the small camera windows */
+.cinema-stage .cinema-viewer {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
