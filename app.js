@@ -1561,3 +1561,346 @@ if (cinemaPlayer) {
   });
 
 }
+
+
+
+/* =========================================
+   KAYKAY CINEMA - LIVE VIDEO CALL
+========================================= */
+
+const cinemaConnectButton =
+  document.getElementById("cinemaConnectButton");
+
+const cinemaEndCallButton =
+  document.getElementById("cinemaEndCallButton");
+
+const cinemaCallStatus =
+  document.getElementById("cinemaCallStatus");
+
+const cinemaLocalVideo =
+  document.getElementById("cinemaLocalVideo");
+
+const cinemaPartnerVideo =
+  document.getElementById("cinemaPartnerVideo");
+
+const cinemaLocalPlaceholder =
+  document.getElementById("cinemaLocalPlaceholder");
+
+const cinemaPartnerPlaceholder =
+  document.getElementById("cinemaPartnerPlaceholder");
+
+// Your two KAYKAY accounts
+const CINEMA_PARTNERS = {
+  "2aef501c-e817-4c10-875e-957f40e816eb":
+    "ccd0e9de-459f-4521-b2ea-e10806ab8fa5",
+
+  "ccd0e9de-459f-4521-b2ea-e10806ab8fa5":
+    "2aef501c-e817-4c10-875e-957f40e816eb"
+};
+
+let cinemaPeerConnection = null;
+let cinemaCameraStream = null;
+let cinemaSignalChannel = null;
+let cinemaSignalReady = false;
+let cinemaPendingCandidates = [];
+
+const cinemaIceServers = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+function cinemaSetStatus(message) {
+  if (cinemaCallStatus) {
+    cinemaCallStatus.textContent = message;
+  }
+}
+
+// Get camera and microphone
+async function cinemaGetCamera() {
+  if (cinemaCameraStream) return cinemaCameraStream;
+
+  cinemaSetStatus("Requesting camera and microphone permission...");
+
+  cinemaCameraStream = await navigator.mediaDevices.getUserMedia({
+    video: true,
+    audio: true
+  });
+
+  cinemaLocalVideo.srcObject = cinemaCameraStream;
+  cinemaLocalVideo.muted = true;
+
+  await cinemaLocalVideo.play();
+
+  cinemaLocalPlaceholder?.classList.add("hidden");
+
+  return cinemaCameraStream;
+}
+
+// Send connection information to your partner
+async function cinemaSendSignal(type, payload = null) {
+  if (!currentUser) return;
+
+  const partnerId = CINEMA_PARTNERS[currentUser.id];
+
+  if (!partnerId) {
+    throw new Error("Could not identify your KAYKAY partner.");
+  }
+
+  const { error } = await supabaseClient
+    .from("cinema_signals")
+    .insert({
+      couple_id: KAYKAY_COUPLE_ID,
+      sender_id: currentUser.id,
+      receiver_id: partnerId,
+      signal_type: type,
+      payload: payload
+    });
+
+  if (error) throw error;
+}
+
+// Create the live connection
+async function cinemaCreatePeerConnection() {
+  if (cinemaPeerConnection) return cinemaPeerConnection;
+
+  cinemaPeerConnection =
+    new RTCPeerConnection(cinemaIceServers);
+
+  cinemaCameraStream.getTracks().forEach(track => {
+    cinemaPeerConnection.addTrack(track, cinemaCameraStream);
+  });
+
+  cinemaPeerConnection.onicecandidate = async event => {
+    if (!event.candidate) return;
+
+    try {
+      await cinemaSendSignal("ice", event.candidate.toJSON());
+    } catch (error) {
+      console.error("ICE sending error:", error);
+    }
+  };
+
+  cinemaPeerConnection.ontrack = async event => {
+    cinemaPartnerVideo.srcObject = event.streams[0];
+
+    cinemaPartnerPlaceholder?.classList.add("hidden");
+
+    try {
+      await cinemaPartnerVideo.play();
+    } catch (error) {
+      cinemaSetStatus("Tap the video to enable playback and sound.");
+    }
+  };
+
+  cinemaPeerConnection.onconnectionstatechange = () => {
+    const state = cinemaPeerConnection?.connectionState;
+
+    console.log("Cinema video connection:", state);
+
+    if (state === "connected") {
+      cinemaSetStatus("You're together in your cinema! 💚");
+      cinemaEndCallButton.disabled = false;
+    }
+
+    if (state === "failed") {
+      cinemaSetStatus("Connection failed. Please try again.");
+    }
+
+    if (state === "disconnected") {
+      cinemaSetStatus("Your connection was interrupted.");
+    }
+  };
+
+  return cinemaPeerConnection;
+}
+
+// Process candidates that arrived before the connection was ready
+async function cinemaApplyPendingCandidates() {
+  if (!cinemaPeerConnection?.remoteDescription) return;
+
+  for (const candidate of cinemaPendingCandidates) {
+    await cinemaPeerConnection.addIceCandidate(
+      new RTCIceCandidate(candidate)
+    );
+  }
+
+  cinemaPendingCandidates = [];
+}
+
+// Receive your partner's connection information
+async function cinemaHandleSignal(signal) {
+  if (!signal || signal.sender_id === currentUser?.id) return;
+
+  try {
+    if (signal.signal_type === "offer") {
+      cinemaSetStatus("Your partner is inviting you to cinema... 💚");
+
+      await cinemaGetCamera();
+
+      cinemaPeerConnection?.close();
+      cinemaPeerConnection = null;
+      cinemaPendingCandidates = [];
+
+      const pc = await cinemaCreatePeerConnection();
+
+      await pc.setRemoteDescription(
+        new RTCSessionDescription(signal.payload)
+      );
+
+      await cinemaApplyPendingCandidates();
+
+      const answer = await pc.createAnswer();
+
+      await pc.setLocalDescription(answer);
+
+      await cinemaSendSignal("answer", answer);
+
+      cinemaSetStatus("Connecting you both... 💚");
+    }
+
+    else if (signal.signal_type === "answer") {
+      if (!cinemaPeerConnection) return;
+
+      await cinemaPeerConnection.setRemoteDescription(
+        new RTCSessionDescription(signal.payload)
+      );
+
+      await cinemaApplyPendingCandidates();
+    }
+
+    else if (signal.signal_type === "ice") {
+      if (!signal.payload) return;
+
+      if (cinemaPeerConnection?.remoteDescription) {
+        await cinemaPeerConnection.addIceCandidate(
+          new RTCIceCandidate(signal.payload)
+        );
+      } else {
+        cinemaPendingCandidates.push(signal.payload);
+      }
+    }
+
+    else if (signal.signal_type === "hangup") {
+      cinemaCleanupCall();
+      cinemaSetStatus("Your partner ended the camera connection.");
+    }
+
+  } catch (error) {
+    console.error("Cinema signal error:", error);
+    cinemaSetStatus("Could not connect the cameras. Please try again.");
+  }
+}
+
+// Listen for your partner's connection requests
+function startCinemaVideoSignaling() {
+  if (!currentUser || cinemaSignalChannel) return;
+
+  if (!CINEMA_PARTNERS[currentUser.id]) {
+    cinemaSetStatus("Your account could not be identified.");
+    return;
+  }
+
+  cinemaSignalChannel = supabaseClient
+    .channel("kaykay-cinema-video-" + currentUser.id)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "cinema_signals",
+        filter: "receiver_id=eq." + currentUser.id
+      },
+      async payload => {
+        await cinemaHandleSignal(payload.new);
+      }
+    )
+    .subscribe(status => {
+      console.log("Cinema video signalling:", status);
+
+      if (status === "SUBSCRIBED") {
+        cinemaSignalReady = true;
+
+        if (cinemaConnectButton) {
+          cinemaConnectButton.disabled = false;
+        }
+
+        cinemaSetStatus("Ready for your private movie date 💚");
+      }
+    });
+}
+
+// Start a camera connection
+if (cinemaConnectButton) {
+  cinemaConnectButton.addEventListener("click", async () => {
+    try {
+      if (!cinemaSignalReady) {
+        cinemaSetStatus("Connecting to KAYKAY. Please wait...");
+        return;
+      }
+
+      if (cinemaPeerConnection) return;
+
+      await cinemaGetCamera();
+
+      const pc = await cinemaCreatePeerConnection();
+
+      const offer = await pc.createOffer();
+
+      await pc.setLocalDescription(offer);
+
+      await cinemaSendSignal("offer", offer);
+
+      cinemaConnectButton.disabled = true;
+      cinemaEndCallButton.disabled = false;
+
+      cinemaSetStatus("Calling your favourite person... 💚");
+
+    } catch (error) {
+      console.error("Cinema camera error:", error);
+      cinemaSetStatus("Camera connection failed: " + error.message);
+    }
+  });
+}
+
+// End the camera connection
+async function cinemaEndCall() {
+  try {
+    if (currentUser && cinemaPeerConnection) {
+      await cinemaSendSignal("hangup");
+    }
+  } catch (error) {
+    console.error("Could not send hangup:", error);
+  }
+
+  cinemaCleanupCall();
+  cinemaSetStatus("Camera connection ended.");
+}
+
+function cinemaCleanupCall() {
+  if (cinemaPeerConnection) {
+    cinemaPeerConnection.close();
+    cinemaPeerConnection = null;
+  }
+
+  if (cinemaCameraStream) {
+    cinemaCameraStream.getTracks().forEach(track => track.stop());
+    cinemaCameraStream = null;
+  }
+
+  if (cinemaLocalVideo) cinemaLocalVideo.srcObject = null;
+  if (cinemaPartnerVideo) cinemaPartnerVideo.srcObject = null;
+
+  cinemaLocalPlaceholder?.classList.remove("hidden");
+  cinemaPartnerPlaceholder?.classList.remove("hidden");
+
+  cinemaPendingCandidates = [];
+
+  if (cinemaConnectButton) cinemaConnectButton.disabled = false;
+  if (cinemaEndCallButton) cinemaEndCallButton.disabled = true;
+}
+
+if (cinemaEndCallButton) {
+  cinemaEndCallButton.addEventListener("click", cinemaEndCall);
+}
