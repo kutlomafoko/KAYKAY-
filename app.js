@@ -1167,3 +1167,99 @@ if (cinemaUploadButton && cinemaUploadInput) {
 
 }
 
+
+/* =========================================
+   KAYKAY CINEMA - MOVIE LIBRARY
+========================================= */
+
+async function loadCinemaMovies() {
+
+  const library = document.getElementById("cinemaMovieLibrary");
+  const status = document.getElementById("cinemaUploadStatus");
+
+  if (!library) return;
+
+  library.textContent = "Loading our movies... 🎬";
+
+  try {
+
+    const { data: movies, error } = await supabaseClient
+      .storage
+      .from("cinema-movies")
+      .list(KAYKAY_COUPLE_ID, {
+        limit: 100,
+        sortBy: { column: "created_at", order: "desc" }
+      });
+
+    if (error) throw error;
+
+    library.replaceChildren();
+
+    if (!movies || movies.length === 0) {
+      library.textContent = "No movies yet. Upload our first movie! 💚";
+      return;
+    }
+
+    for (const movie of movies) {
+
+      if (!movie.name || movie.name === ".emptyFolderPlaceholder") {
+        continue;
+      }
+
+      const filePath = `${KAYKAY_COUPLE_ID}/${movie.name}`;
+
+      const { data: signedFile, error: urlError } =
+        await supabaseClient
+          .storage
+          .from("cinema-movies")
+          .createSignedUrl(filePath, 3600);
+
+      if (urlError) {
+        console.error("Could not load movie:", urlError);
+        continue;
+      }
+
+      const card = document.createElement("div");
+      card.className = "cinema-movie-card";
+
+      const title = document.createElement("p");
+      title.textContent = movie.name.replace(/^\d+_/, "");
+
+      const watchButton = document.createElement("button");
+      watchButton.type = "button";
+      watchButton.textContent = "▶ Watch movie";
+
+      watchButton.addEventListener("click", async () => {
+
+        const player = document.getElementById("cinemaMoviePlayer");
+        const placeholder = document.getElementById("cinemaPlaceholder");
+
+        player.src = signedFile.signedUrl;
+        placeholder.classList.add("hidden");
+
+        try {
+          await player.play();
+        } catch (error) {
+          console.error("Playback error:", error);
+        }
+
+      });
+
+      card.appendChild(title);
+      card.appendChild(watchButton);
+
+      library.appendChild(card);
+    }
+
+    if (status) {
+      status.textContent = `${movies.length} movie(s) in our collection 💚`;
+    }
+
+  } catch (error) {
+
+    console.error("Cinema library error:", error);
+    library.textContent = "Could not load our movies: " + error.message;
+
+  }
+}
+
