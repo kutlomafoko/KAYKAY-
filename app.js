@@ -1605,12 +1605,36 @@ let cinemaSignalChannel = null;
 let cinemaSignalReady = false;
 let cinemaPendingCandidates = [];
 
-const cinemaIceServers = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-    { urls: "stun:stun1.l.google.com:19302" }
-  ]
-};
+
+/* =========================================
+   METERED TURN SERVER
+========================================= */
+
+const METERED_DOMAIN = "kutlotech.metered.live";
+
+// Paste your credential API key here on GitHub.
+// Do NOT paste your account Secret Key.
+const METERED_TURN_API_KEY = "PASTE_YOUR_CREDENTIAL_API_KEY_HERE";
+
+async function cinemaGetIceServers() {
+
+  const response = await fetch(
+    `https://${METERED_DOMAIN}/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_TURN_API_KEY)}`
+  );
+
+  if (!response.ok) {
+    throw new Error("Could not fetch TURN server settings: " + response.status);
+  }
+
+  const iceServers = await response.json();
+
+  if (!Array.isArray(iceServers) || iceServers.length === 0) {
+    throw new Error("Metered returned no ICE servers.");
+  }
+
+  return iceServers;
+}
+
 
 function cinemaSetStatus(message) {
   if (cinemaCallStatus) {
