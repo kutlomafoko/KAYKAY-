@@ -1088,3 +1088,82 @@ videoModeButton.addEventListener("click", async () => {
   }
 });
 
+
+
+/* =========================================
+   KAYKAY CINEMA - MOVIE UPLOAD
+========================================= */
+
+const cinemaUploadButton = document.getElementById("cinemaUploadButton");
+const cinemaUploadInput = document.getElementById("cinemaUploadInput");
+const cinemaUploadStatus = document.getElementById("cinemaUploadStatus");
+
+if (cinemaUploadButton && cinemaUploadInput) {
+
+  // Open phone's video picker
+  cinemaUploadButton.addEventListener("click", () => {
+    cinemaUploadInput.click();
+  });
+
+  // Upload selected movie
+  cinemaUploadInput.addEventListener("change", async () => {
+
+    const file = cinemaUploadInput.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("video/")) {
+      cinemaUploadStatus.textContent =
+        "Please choose a video file.";
+      cinemaUploadInput.value = "";
+      return;
+    }
+
+    try {
+
+      cinemaUploadButton.disabled = true;
+      cinemaUploadStatus.textContent =
+        "Uploading your movie... 🎬 Please wait.";
+
+      // Make a safe filename
+      const safeName = file.name
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+      const filePath =
+        `${KAYKAY_COUPLE_ID}/${Date.now()}_${safeName}`;
+
+      // Upload to private Supabase Storage
+      const { data, error } = await supabaseClient
+        .storage
+        .from("cinema-movies")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (error) throw error;
+
+      cinemaUploadStatus.textContent =
+        "Movie uploaded successfully! 💚";
+
+      console.log("Cinema movie uploaded:", data);
+
+    } catch (error) {
+
+      console.error("Cinema upload error:", error);
+
+      cinemaUploadStatus.textContent =
+        "Upload failed: " + error.message;
+
+    } finally {
+
+      cinemaUploadButton.disabled = false;
+      cinemaUploadInput.value = "";
+
+    }
+
+  });
+
+}
+
