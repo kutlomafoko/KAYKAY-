@@ -2171,3 +2171,44 @@ h1 span {
     padding: 16px;
   }
 }
+
+
+/* KAYKAY CINEMA - LIVE CAMERA CONTROLS */
+
+.cinema-call-controls {
+  display: grid;
+  gap: 12px;
+  margin: 15px 0 25px;
+}
+
+#cinemaConnectButton,
+#cinemaEndCallButton {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#cinemaConnectButton {
+  background: #38e58b;
+  color: #050a07;
+  border: none;
+}
+
+#cinemaEndCallButton {
+  background: #17251c;
+  color: #a5ffd0;
+  border: 1px solid rgba(56,229,139,.3);
+}
+
+#cinemaEndCallButton:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+#cinemaCallStatus {
+  color: #a5ffd0;
+  font-size: 12px;
+  text-align: center;
+}
