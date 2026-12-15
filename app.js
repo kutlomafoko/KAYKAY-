@@ -1635,6 +1635,7 @@ async function cinemaGetCamera() {
   await cinemaLocalVideo.play();
 
   cinemaLocalPlaceholder?.classList.add("hidden");
+  cinemaEnableMediaControls(); 
 
   return cinemaCameraStream;
 }
