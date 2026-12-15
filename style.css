@@ -2351,3 +2351,60 @@ h1 span {
     bottom: 15px;
   }
 }
+
+
+/* KAYKAY CINEMA - LANDSCAPE DRAGGABLE CAMERAS */
+
+@media (orientation: landscape) and (max-height: 600px) {
+
+  .cinema-screen {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 82vh;
+    margin: 0 auto;
+  }
+
+  /* Full-screen camera positioning layer */
+  .cinema-viewers {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Each camera can move independently */
+  .cinema-viewer {
+    position: absolute;
+    width: 19%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    pointer-events: auto;
+    touch-action: none;
+    cursor: grab;
+    z-index: 8;
+    user-select: none;
+  }
+
+  .cinema-viewer:active {
+    cursor: grabbing;
+  }
+
+  /* Starting positions */
+  #cinemaLocalVideo {
+    object-fit: cover;
+  }
+
+  .cinema-viewer:first-child {
+    left: 3%;
+    top: 8%;
+  }
+
+  .cinema-viewer:last-child {
+    left: auto;
+    right: 3%;
+    top: 8%;
+  }
+}
