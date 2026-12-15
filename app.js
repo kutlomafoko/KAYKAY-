@@ -1964,3 +1964,69 @@ if (cinemaCameraButton) {
       : "📷 Turn camera on";
   });
 }
+
+
+/* =========================================
+   KAYKAY CINEMA - DRAG CAMERA WINDOWS
+========================================= */
+
+document.querySelectorAll(".cinema-viewer").forEach(viewer => {
+  let dragging = false;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  viewer.addEventListener("pointerdown", event => {
+    if (!window.matchMedia("(orientation: landscape)").matches) {
+      return;
+    }
+
+    const screen = viewer.closest(".cinema-screen");
+    if (!screen) return;
+
+    const screenRect = screen.getBoundingClientRect();
+    const viewerRect = viewer.getBoundingClientRect();
+
+    dragging = true;
+
+    offsetX = event.clientX - viewerRect.left;
+    offsetY = event.clientY - viewerRect.top;
+
+    viewer.style.right = "auto";
+    viewer.style.bottom = "auto";
+
+    viewer.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+
+  viewer.addEventListener("pointermove", event => {
+    if (!dragging) return;
+
+    const screen = viewer.closest(".cinema-screen");
+    if (!screen) return;
+
+    const screenRect = screen.getBoundingClientRect();
+
+    let newLeft = event.clientX - screenRect.left - offsetX;
+    let newTop = event.clientY - screenRect.top - offsetY;
+
+    newLeft = Math.max(
+      0,
+      Math.min(newLeft, screenRect.width - viewer.offsetWidth)
+    );
+
+    newTop = Math.max(
+      0,
+      Math.min(newTop, screenRect.height - viewer.offsetHeight)
+    );
+
+    viewer.style.left = (newLeft / screenRect.width * 100) + "%";
+    viewer.style.top = (newTop / screenRect.height * 100) + "%";
+  });
+
+  function stopDragging() {
+    dragging = false;
+  }
+
+  viewer.addEventListener("pointerup", stopDragging);
+  viewer.addEventListener("pointercancel", stopDragging);
+});
