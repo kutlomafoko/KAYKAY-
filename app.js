@@ -267,6 +267,7 @@ function openFeature(feature) {
   } else if (feature === "Cinema") {
 
     cinemaFeature?.classList.remove("hidden");
+     loadCinemaMovies();
 
   } else {
 
@@ -1146,6 +1147,7 @@ if (cinemaUploadButton && cinemaUploadInput) {
 
       cinemaUploadStatus.textContent =
         "Movie uploaded successfully! 💚";
+       await loadCinemaMovies();
 
       console.log("Cinema movie uploaded:", data);
 
