@@ -1614,7 +1614,7 @@ const METERED_DOMAIN = "kutlotech.metered.live";
 
 // Paste your credential API key here on GitHub.
 // Do NOT paste your account Secret Key.
-const METERED_TURN_API_KEY = "PASTE_YOUR_CREDENTIAL_API_KEY_HERE";
+const METERED_TURN_API_KEY = "16f522b3b9e0a098b1e4cafb69168090a307";
 
 async function cinemaGetIceServers() {
 
