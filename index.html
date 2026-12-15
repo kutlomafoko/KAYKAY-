@@ -361,34 +361,47 @@
     <p>Two screens. One movie. Together.</p>
   </div>
 
-  <!-- MAIN MOVIE SCREEN -->
-  <div class="cinema-screen">
-    <video id="cinemaMoviePlayer" controls playsinline>
-    </video>
+  
+<div class="cinema-screen">
 
-    <div id="cinemaPlaceholder" class="cinema-placeholder">
-      <span>🎬</span>
-      <h3>Our big screen</h3>
-      <p>Choose a movie to begin.</p>
-    </div>
+  <!-- BIG MOVIE SCREEN -->
+  <video id="cinemaMoviePlayer" controls playsinline></video>
+
+  <div id="cinemaPlaceholder" class="cinema-placeholder">
+    <span>🎬</span>
+    <h3>Our big screen</h3>
+    <p>Choose a movie to begin.</p>
   </div>
 
-  <!-- BOTH VIEWERS -->
+  <!-- FLOATING CAMERA WINDOWS -->
   <div class="cinema-viewers">
 
     <div class="cinema-viewer">
-      <video id="cinemaLocalVideo" autoplay muted playsinline></video>
+      <video
+        id="cinemaLocalVideo"
+        autoplay
+        muted
+        playsinline>
+      </video>
       <div id="cinemaLocalPlaceholder">Your camera</div>
       <p>You 💚</p>
     </div>
 
     <div class="cinema-viewer">
-      <video id="cinemaPartnerVideo" autoplay playsinline></video>
-      <div id="cinemaPartnerPlaceholder">Partner's camera</div>
+      <video
+        id="cinemaPartnerVideo"
+        autoplay
+        playsinline>
+      </video>
+      <div id="cinemaPartnerPlaceholder">
+        Partner's camera
+      </div>
       <p>Your favourite person 💚</p>
     </div>
 
   </div>
+</div>
+
   
 <div class="cinema-call-controls">
   <button type="button" id="cinemaConnectButton">
