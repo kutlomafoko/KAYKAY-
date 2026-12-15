@@ -1967,70 +1967,206 @@ if (cinemaCameraButton) {
 
 
 /* =========================================
-   KAYKAY CINEMA - DRAG CAMERA WINDOWS
-========================================= */
-/* =========================================
-   CINEMA - DRAG CAMERA WINDOWS
-   Works in portrait and landscape
+   CINEMA - DRAG + PINCH RESIZE
+   Small camera windows ONLY
 ========================================= */
 
 document.querySelectorAll(".cinema-viewer").forEach(viewer => {
 
-  let dragging = false;
+  const pointers = new Map();
+
+  let draggingPointer = null;
   let offsetX = 0;
   let offsetY = 0;
 
+  let pinchStartDistance = 0;
+  let pinchStartWidth = 0;
+  let pinchStartHeight = 0;
+  let pinchStartLeft = 0;
+  let pinchStartTop = 0;
+  let pinchRatio = 1;
+
+  function getArea() {
+    return viewer.closest(".cinema-viewers");
+  }
+
+  function distance(a, b) {
+    return Math.hypot(
+      a.x - b.x,
+      a.y - b.y
+    );
+  }
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(value, max));
+  }
+
   viewer.addEventListener("pointerdown", event => {
 
-    const dragArea = viewer.closest(".cinema-viewers");
-    if (!dragArea) return;
+    const area = getArea();
+    if (!area) return;
 
-    const areaRect = dragArea.getBoundingClientRect();
-    const viewerRect = viewer.getBoundingClientRect();
+    event.preventDefault();
 
-    dragging = true;
+    viewer.setPointerCapture(event.pointerId);
 
-    offsetX = event.clientX - viewerRect.left;
-    offsetY = event.clientY - viewerRect.top;
+    pointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
 
+    const areaRect = area.getBoundingClientRect();
+    const rect = viewer.getBoundingClientRect();
+
+    // Convert camera position into movable pixel coordinates
+    viewer.style.left = (rect.left - areaRect.left) + "px";
+    viewer.style.top = (rect.top - areaRect.top) + "px";
     viewer.style.right = "auto";
     viewer.style.bottom = "auto";
 
-    viewer.setPointerCapture(event.pointerId);
-    event.preventDefault();
+    if (pointers.size === 1) {
+
+      // One finger = dragging
+      draggingPointer = event.pointerId;
+
+      offsetX = event.clientX - rect.left;
+      offsetY = event.clientY - rect.top;
+
+    } else if (pointers.size === 2) {
+
+      // Two fingers = pinch resizing
+      draggingPointer = null;
+
+      const points = [...pointers.values()];
+
+      pinchStartDistance = distance(points[0], points[1]);
+      pinchStartWidth = rect.width;
+      pinchStartHeight = rect.height;
+      pinchStartLeft = rect.left - areaRect.left;
+      pinchStartTop = rect.top - areaRect.top;
+
+      pinchRatio = rect.height / rect.width;
+    }
+
   });
 
   viewer.addEventListener("pointermove", event => {
 
-    if (!dragging) return;
+    if (!pointers.has(event.pointerId)) return;
 
-    const dragArea = viewer.closest(".cinema-viewers");
-    if (!dragArea) return;
+    pointers.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY
+    });
 
-    const areaRect = dragArea.getBoundingClientRect();
+    const area = getArea();
+    if (!area) return;
 
-    let newLeft = event.clientX - areaRect.left - offsetX;
-    let newTop = event.clientY - areaRect.top - offsetY;
+    const areaRect = area.getBoundingClientRect();
 
-    newLeft = Math.max(
-      0,
-      Math.min(newLeft, areaRect.width - viewer.offsetWidth)
-    );
+    if (pointers.size >= 2) {
 
-    newTop = Math.max(
-      0,
-      Math.min(newTop, areaRect.height - viewer.offsetHeight)
-    );
+      // PINCH TO RESIZE
+      const points = [...pointers.values()];
 
-    viewer.style.left = newLeft + "px";
-    viewer.style.top = newTop + "px";
+      const currentDistance = distance(points[0], points[1]);
+
+      if (pinchStartDistance <= 0) return;
+
+      const scale = currentDistance / pinchStartDistance;
+
+      let newWidth = pinchStartWidth * scale;
+      let newHeight = newWidth * pinchRatio;
+
+      // Keep each camera within reasonable limits
+      const maxWidth = Math.min(areaRect.width * 0.85, 320);
+      const maxHeight = areaRect.height * 0.85;
+
+      const maxScale = Math.min(
+        maxWidth / pinchStartWidth,
+        maxHeight / pinchStartHeight
+      );
+
+      const minScale = Math.max(
+        80 / pinchStartWidth,
+        65 / pinchStartHeight
+      );
+
+      const safeScale = clamp(scale, minScale, maxScale);
+
+      newWidth = pinchStartWidth * safeScale;
+      newHeight = pinchStartHeight * safeScale;
+
+      let newLeft = clamp(
+        pinchStartLeft,
+        0,
+        Math.max(0, areaRect.width - newWidth)
+      );
+
+      let newTop = clamp(
+        pinchStartTop,
+        0,
+        Math.max(0, areaRect.height - newHeight)
+      );
+
+      viewer.style.width = newWidth + "px";
+      viewer.style.height = newHeight + "px";
+      viewer.style.aspectRatio = "auto";
+
+      viewer.style.left = newLeft + "px";
+      viewer.style.top = newTop + "px";
+
+      return;
+    }
+
+    // ONE FINGER = DRAG
+    if (draggingPointer === event.pointerId) {
+
+      let newLeft = event.clientX - areaRect.left - offsetX;
+      let newTop = event.clientY - areaRect.top - offsetY;
+
+      newLeft = clamp(
+        newLeft,
+        0,
+        areaRect.width - viewer.offsetWidth
+      );
+
+      newTop = clamp(
+        newTop,
+        0,
+        areaRect.height - viewer.offsetHeight
+      );
+
+      viewer.style.left = newLeft + "px";
+      viewer.style.top = newTop + "px";
+    }
+
   });
 
-  function stopDragging() {
-    dragging = false;
+  function finishPointer(event) {
+
+    pointers.delete(event.pointerId);
+
+    if (pointers.size === 1) {
+
+      // If one finger remains after pinching,
+      // allow it to continue dragging smoothly.
+      const remaining = [...pointers.entries()][0];
+
+      const rect = viewer.getBoundingClientRect();
+
+      draggingPointer = remaining[0];
+
+      offsetX = remaining[1].x - rect.left;
+      offsetY = remaining[1].y - rect.top;
+
+    } else {
+      draggingPointer = null;
+    }
   }
 
-  viewer.addEventListener("pointerup", stopDragging);
-  viewer.addEventListener("pointercancel", stopDragging);
+  viewer.addEventListener("pointerup", finishPointer);
+  viewer.addEventListener("pointercancel", finishPointer);
 
 });
+
